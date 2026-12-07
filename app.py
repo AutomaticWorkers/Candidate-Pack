@@ -77,6 +77,14 @@ div[data-testid="stPopover"] button:hover{border-color:#1d5fd1;color:#1d5fd1}
 .rsec ul, .rsec ol{margin:0;padding-left:1.1rem}.rsec li{margin:2px 0}
 .r1{background:#eef4ff}.r1 h5{color:#1d4ed8}.r2{background:#ecfdf3}.r2 h5{color:#15803d}.r3{background:#fff8e6}.r3 h5{color:#a16207}
 div[data-testid="stChatMessage"]{background:#f8fafc;border-radius:12px}
+.st-key-panel{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:8px 14px 4px}
+.phead{display:flex;align-items:center;gap:14px;margin-bottom:2px}
+.phead .pt{font-size:1.1rem;font-weight:800;color:#191919}
+.phead .pn{margin-left:auto;color:#9ca3af;font-size:.85rem;font-weight:600}
+.dots{display:flex;gap:6px}.dot{width:8px;height:8px;border-radius:50%;background:#d1d5db;display:inline-block}.dot.on{background:#191919;width:22px;border-radius:5px}
+.st-key-prev button, .st-key-next button{height:400px;font-size:2.4rem;font-weight:300;border-radius:12px;background:#fff;border:1px solid #e5e7eb;color:#191919;padding:0}
+.st-key-prev button p, .st-key-next button p{font-size:2.6rem !important;font-weight:300;line-height:1}
+.st-key-prev button:hover, .st-key-next button:hover{background:#191919;color:#fff;border-color:#191919}
 .st-key-cmp{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:6px 10px 2px}
 .cmpl{font-size:.78rem;font-weight:700;color:#666;letter-spacing:.06em;text-transform:uppercase;margin:0}
 .st-key-cmp [data-testid="stSelectbox"]{margin-bottom:-8px}
@@ -232,6 +240,15 @@ with fb[5].popover("Data", width="stretch"):
             st.session_state.chat.append({"role": "note", "content": f"🔄 Data refreshed → version {diff['new_version']}. {diff['headline']}. "
                                                                     "Ask: *What changed, what deserves attention and what should we do first?*"})
         st.rerun()
+    d = st.session_state.last_diff
+    if d:
+        st.markdown(f"**What changed** · {d['old_version']} → {d['new_version']}")
+        st.write(d["headline"])
+        st.dataframe(pd.DataFrame(d["by_month"]), hide_index=True, width="stretch")
+    st.markdown("**Data checks**")
+    ck = store.current.checks.copy()
+    ck.insert(0, "", ck["status"].map({"PASS": "✅", "INFO": "ℹ️", "WARN": "⚠️", "FAIL": "❌"}))
+    st.dataframe(ck[["", "check", "detail"]], hide_index=True, width="stretch", height=300)
 
 filters = {"months": sel_months, "brand": sel_brand, "category": sel_cat, "list_source": sel_ls}
 df_f, applied, notes = M.apply_filters(df_all, filters)
@@ -318,124 +335,94 @@ with left:
     card(a[2], "evid", "TEST MORE", acts["evidence"], "evidence")
     st.markdown("<div style='height:6px'></div>", unsafe_allow_html=True)
 
-    c1, c2 = st.columns(2)
-    mo = M.summarize(df_f, "month")
-    fig = go.Figure(go.Bar(
-        x=[MON[m] for m in mo["month"]], y=mo["pl_per_1k"], marker=dict(color=[POS if v >= 0 else NEG for v in mo["pl_per_1k"]], cornerradius=4),
-        text=[f"{v:+,.0f}" for v in mo["pl_per_1k"]], textposition="outside", cliponaxis=False, textfont=dict(color="#191919", size=15),
-        customdata=mo[["mailed", "net_pl"]], width=0.55,
-        hovertemplate="<b>%{x}</b><br>Net P/L per 1,000: %{y:+,.0f}<br>Mailed: %{customdata[0]:,}<br>Net P/L: %{customdata[1]:+,.0f}<extra></extra>"))
-    fig.update_layout(xaxis=dict(type="category"), yaxis=dict(title=None, zeroline=True, zerolinecolor="#999"), showlegend=False)
-    c1.container(key="c_month").plotly_chart(style(fig, 300, "Net P/L per 1,000 mailed · by month"), width="stretch")
+    SLIDES = ["Overview", "Decision map", "Ranked segments"]
+    if "slide" not in st.session_state:
+        st.session_state.slide = 0
 
-    ls = M.summarize(df_f, "list_source").sort_values("pl_per_1k")
-    f3 = go.Figure(go.Bar(y=[f"{a_} · {m_ / 1000:,.0f}k" for a_, m_ in zip(ls["list_source"], ls["mailed"])], x=ls["pl_per_1k"], orientation="h",
-                          marker=dict(color=[NEG if v < 0 else POS for v in ls["pl_per_1k"]], cornerradius=4), width=0.6,
-                          hovertemplate="%{y}<br>Net P/L per 1,000: %{x:+,.0f}<extra></extra>",
-                          text=[f"{r:+,.0f}" for r in ls["pl_per_1k"]],
-                          textposition="outside", cliponaxis=False, textfont=dict(size=14, color="#191919")))
-    lo_, hi_ = float(min(ls["pl_per_1k"].min(), 0)), float(max(ls["pl_per_1k"].max(), 0))
-    f3.update_layout(xaxis=dict(range=[lo_ * 1.3 - 60, hi_ * 1.45 + 120], zeroline=True, zerolinecolor="#57606a"))
-    c2.container(key="c_ls").plotly_chart(style(f3, 300, "Net P/L per 1,000 · by list source (k = mailed)"), width="stretch")
+    def go_(d):
+        st.session_state.slide = (st.session_state.slide + d) % len(SLIDES)
 
-    st.write("")
-    tabs_box = st.container(key="tabs")
-    t1, t2, t3, t4, t5 = tabs_box.tabs(["Segments", "Month vs month", "Order channels", "What changed", "Data checks"])
-    with t1:
-        dec, _ = M.decisions(df_f, int(th))
-        plot = dec[dec["mailed"] >= max(int(th) // 10, 500)].copy()
-        if len(plot):
-            lo, hi = plot["pl_per_1k"].quantile([0.02, 0.98])
-            plot["y"] = plot["pl_per_1k"].clip(lo, hi)
-            plot["size"] = plot["net_pl"].abs().clip(lower=1)
-            f2 = px.scatter(plot, x="mailed", y="y", color="zone", size="size", size_max=40, log_x=True, hover_name="segment",
-                            color_discrete_map=ZONE_COLORS, category_orders={"zone": M.ZONES},
-                            hover_data={"y": False, "size": False, "pl_per_1k": ":+,.0f", "mailed": ":,", "net_pl": ":+,.0f", "reason": True})
-            f2.add_vline(x=th, line_dash="dash", line_color="#57606a", annotation_text=f"{th:,} threshold")
-            f2.add_hline(y=0, line_color="#cf222e", line_width=1)
-            if bench is not None:
-                f2.add_hline(y=bench, line_dash="dot", line_color=BLUE, annotation_text=f"portfolio {bench:+,.0f}/1k", annotation_position="bottom right")
-            f2.update_layout(xaxis_title="Mailed (log scale)", yaxis_title="Net P/L per 1,000", legend=dict(orientation="h", y=-0.2, title=None))
-            st.plotly_chart(style(f2, 440, "Decision map — each bubble is a segment (size = |Net P/L|)"), width="stretch")
-        ranked = dec[dec["mailed"] >= th].sort_values("pl_per_1k", ascending=False)
-        st.markdown(f"**Ranked segments (≥ {th:,} mailed after filters): {len(ranked)}**")
-        st.dataframe(ranked[["segment", "zone", "mailed", "net_pl", "pl_per_1k", "orders_per_1k", "q_months", "pos_months"]],
-                     hide_index=True, width="stretch", height=380, column_config={
-                         "mailed": st.column_config.NumberColumn(format="localized"), "net_pl": st.column_config.NumberColumn("Net P/L", format="%+.0f"),
-                         "pl_per_1k": st.column_config.NumberColumn("Net P/L /1k", format="%+.0f"),
-                         "orders_per_1k": st.column_config.NumberColumn("orders /1k", format="%.1f"),
-                         "q_months": st.column_config.NumberColumn("months ≥ threshold"), "pos_months": st.column_config.NumberColumn("positive")})
-    with t2:
-        sc1, sc2, _sp = st.columns([1, 1, 3])
-        mb = sc1.selectbox("Month", months, index=months.index(db), format_func=lambda m: f"{MON[m]} {m[:4]}", key="f_mb")
-        ma = sc2.selectbox("compared with", months, index=months.index(da), format_func=lambda m: f"{MON[m]} {m[:4]}", key="f_ma")
-        cm = M.compare_months(df_nm, ma, mb, int(th))
-        ta, tb = cm["totals"][ma], cm["totals"][mb]
-        m = st.columns(4)
-        m[0].metric(f"Mailed {mb}", M.fmt_int(tb["mailed"]), delta=f"{tb['mailed'] - ta['mailed']:+,.0f} vs {ma}")
-        m[1].metric(f"Net P/L {mb}", f"{tb['net_pl']:,.0f}", delta=f"{tb['net_pl'] - ta['net_pl']:+,.0f}")
-        m[2].metric(f"Per 1,000 {mb}", M.fmt_rate(tb["pl_per_1k"]), delta=f"{(tb['pl_per_1k'] or 0) - (ta['pl_per_1k'] or 0):+,.1f}")
-        m[3].metric("Ranked segments", f"{cm['ranked_counts'][ma]} → {cm['ranked_counts'][mb]}",
-                    help="Threshold applied to each month separately.")
-        br = cm["bridge"]
-        wf = go.Figure(go.Waterfall(
-            orientation="v", measure=["absolute"] + ["relative"] * len(br) + ["total"],
-            x=[ma] + [b["label"][:26] for b in br] + [mb], y=[cm["net_pl_a"]] + [b["delta"] for b in br] + [cm["net_pl_b"]],
-            increasing=dict(marker=dict(color="#1a7f37")), decreasing=dict(marker=dict(color="#cf222e")),
-            totals=dict(marker=dict(color=BLUE)), connector=dict(line=dict(color="#d0d7de"))))
-        wf.update_layout(xaxis=dict(type="category", tickangle=-30))
-        st.plotly_chart(style(wf, 420, f"Net P/L bridge {ma} → {mb}: biggest segment movers"), width="stretch")
-        rk = cm["ranking"].drop(columns=["net_pl_a", "net_pl_b"]).rename(columns={
-            "rank_a": f"rank {ma}", "pl_per_1k_a": f"/1k {ma}", "mailed_a": f"mailed {ma}",
-            "rank_b": f"rank {mb}", "pl_per_1k_b": f"/1k {mb}", "mailed_b": f"mailed {mb}", "rate_change": "Δ /1k"})
-        st.dataframe(rk, hide_index=True, width="stretch", height=360, column_config={
-            f"/1k {ma}": st.column_config.NumberColumn(format="%+.0f"), f"/1k {mb}": st.column_config.NumberColumn(format="%+.0f"),
-            "Δ /1k": st.column_config.NumberColumn(format="%+.0f"), f"mailed {ma}": st.column_config.NumberColumn(format="localized"),
-            f"mailed {mb}": st.column_config.NumberColumn(format="localized"),
-            f"rank {ma}": st.column_config.NumberColumn(format="%d"), f"rank {mb}": st.column_config.NumberColumn(format="%d")})
-    with t3:
-        by = st.radio("Channels by", ["month", "list_source"], horizontal=True)
-        ch = M.summarize(df_f, by)
-        long = ch.melt(id_vars=[by, "mailed"], value_vars=M.CHANNELS, var_name="channel", value_name="orders")
-        long["channel"] = long["channel"].map(M.CHANNEL_LABELS)
-        long["orders_per_1k"] = 1000 * long["orders"] / long["mailed"]
-        f4 = px.bar(long, x=by, y="orders_per_1k", color="channel", color_discrete_map=CH_COLORS,
-                    category_orders={"channel": list(CH_COLORS)}, hover_data={"orders": ":,"})
-        f4.update_traces(marker_line_color="#fff", marker_line_width=2)
-        f4.update_layout(xaxis=dict(type="category"), legend=dict(orientation="h", y=-0.2, title=None), yaxis_title="orders per 1,000 mailed")
-        st.plotly_chart(style(f4, 400, "Orders per 1,000 mailed by channel"), width="stretch")
-        st.dataframe(ch[[by, "mailed", "net_orders", "mail_share", "phone_share", "web_share", "unknown_share", "refund_rate", "pl_per_order"]],
-                     hide_index=True, width="stretch", column_config={
-                         "mailed": st.column_config.NumberColumn(format="localized"),
-                         **{c: st.column_config.ProgressColumn(c.replace("_share", " %"), format="percent", min_value=0, max_value=1)
-                            for c in ["mail_share", "phone_share", "web_share", "unknown_share"]},
-                         "refund_rate": st.column_config.NumberColumn("refund rate", format="percent"),
-                         "pl_per_order": st.column_config.NumberColumn("P/L per order", format="%+.1f")})
-    with t4:
-        d = st.session_state.last_diff
-        if not d:
-            st.info("No refresh yet. Open **🔄 Data** in the filter bar → folder `data_replacement_demo` (synthetic replacement) → Refresh, "
-                    "or upload a new workbook. Then ask the assistant what changed.")
-        else:
-            st.success(f"{d['old_version']} → {d['new_version']}: {d['headline']}")
-            c = st.columns(4)
-            t = d["totals"]
-            c[0].metric("Mailed", f"{t['mailed']['new']:,.0f}", delta=f"{t['mailed']['delta']:+,.0f}")
-            c[1].metric("Net P/L", f"{t['net_pl']['new']:,.0f}", delta=f"{t['net_pl']['delta']:+,.0f}")
-            c[2].metric("Per 1,000", f"{t['pl_per_1k']['new']:+,.1f}", delta=f"{t['pl_per_1k']['delta']:+,.1f}")
-            c[3].metric("Unknown channel", f"{t['unknown_share']['new']:.1%}", delta=f"{t['unknown_share']['delta'] * 100:+.1f} pp", delta_color="inverse")
-            st.markdown("**By month**")
-            st.dataframe(pd.DataFrame(d["by_month"]), hide_index=True, width="stretch")
-            st.markdown("**Biggest segment movers · Decision-zone changes · Data-check changes**")
-            st.dataframe(pd.DataFrame(d["segment_movers"]), hide_index=True, width="stretch")
-            st.dataframe(pd.DataFrame(d["zone_changes"]), hide_index=True, width="stretch")
-            st.dataframe(pd.DataFrame(d["check_changes"]), hide_index=True, width="stretch")
-    with t5:
-        ck = store.current.checks.copy()
-        ck.insert(0, "", ck["status"].map({"PASS": "✅", "INFO": "ℹ️", "WARN": "⚠️", "FAIL": "❌"}))
-        st.dataframe(ck, hide_index=True, width="stretch")
-        st.markdown("**Metric definitions (shared by dashboard and assistant)**")
-        st.dataframe(pd.DataFrame(M.DEFINITIONS, columns=["Metric", "Definition"]), hide_index=True, width="stretch")
+    H = 360
+    nav_l, body, nav_r = st.columns([0.05, 1, 0.05], vertical_alignment="center", gap="small")
+    nav_l.button("‹", key="prev", on_click=go_, args=(-1,), width="stretch")
+    nav_r.button("›", key="next", on_click=go_, args=(1,), width="stretch")
+    cur = SLIDES[st.session_state.slide]
+    with body.container(key="panel"):
+        dots = "".join(f"<span class='dot{' on' if i == st.session_state.slide else ''}' title='{n}'></span>" for i, n in enumerate(SLIDES))
+        st.markdown(f"<div class='phead'><span class='pt'>{cur}</span><span class='dots'>{dots}</span>"
+                    f"<span class='pn'>{st.session_state.slide + 1} / {len(SLIDES)}</span></div>", unsafe_allow_html=True)
+
+        if cur == "Overview":
+            c1, c2, c3 = st.columns(3)
+            mo = M.summarize(df_f, "month")
+            fig = go.Figure(go.Bar(
+                x=[MON[m] for m in mo["month"]], y=mo["pl_per_1k"], marker=dict(color=[POS if v >= 0 else NEG for v in mo["pl_per_1k"]], cornerradius=4),
+                text=[f"{v:+,.0f}" for v in mo["pl_per_1k"]], textposition="outside", cliponaxis=False, textfont=dict(color="#191919", size=15),
+                customdata=mo[["mailed", "net_pl"]], width=0.55,
+                hovertemplate="<b>%{x}</b><br>Net P/L per 1,000: %{y:+,.0f}<br>Mailed: %{customdata[0]:,}<br>Net P/L: %{customdata[1]:+,.0f}<extra></extra>"))
+            fig.update_layout(xaxis=dict(type="category"), yaxis=dict(title=None, zeroline=True, zerolinecolor="#999"), showlegend=False)
+            c1.plotly_chart(style(fig, H, "P/L per 1k · by month"), width="stretch")
+            ls = M.summarize(df_f, "list_source").sort_values("pl_per_1k")
+            f3 = go.Figure(go.Bar(y=list(ls["list_source"]), x=ls["pl_per_1k"], orientation="h", customdata=ls["mailed"],
+                                  marker=dict(color=[NEG if v < 0 else POS for v in ls["pl_per_1k"]], cornerradius=4), width=0.6,
+                                  hovertemplate="%{y}<br>Net P/L per 1,000: %{x:+,.0f}<br>Mailed: %{customdata:,}<extra></extra>",
+                                  text=[f"{r:+,.0f}" for r in ls["pl_per_1k"]],
+                                  textposition="auto", insidetextanchor="middle", cliponaxis=False, textfont=dict(size=13)))
+            lo_, hi_ = float(min(ls["pl_per_1k"].min(), 0)), float(max(ls["pl_per_1k"].max(), 0))
+            f3.update_layout(xaxis=dict(range=[lo_ * 1.1 - 40, hi_ * 1.1 + 40], zeroline=True, zerolinecolor="#57606a", showticklabels=False))
+            c2.plotly_chart(style(f3, H, "P/L per 1k · by list source"), width="stretch")
+            chm = M.summarize(df_f, "month")
+            lg = chm.melt(id_vars=["month", "mailed"], value_vars=M.CHANNELS, var_name="channel", value_name="orders")
+            lg["channel"] = lg["channel"].map(M.CHANNEL_LABELS)
+            lg["orders_per_1k"] = 1000 * lg["orders"] / lg["mailed"]
+            lg["month"] = lg["month"].map(MON)
+            f4 = px.bar(lg, x="month", y="orders_per_1k", color="channel", color_discrete_map=CH_COLORS,
+                        category_orders={"channel": list(CH_COLORS)}, hover_data={"orders": ":,"})
+            f4.update_traces(marker_line_color="#fff", marker_line_width=2)
+            f4.update_layout(xaxis=dict(type="category", title=None), yaxis_title=None, bargap=0.35,
+                             legend=dict(orientation="h", y=-0.12, x=0.5, xanchor="center", title=None))
+            c3.plotly_chart(style(f4, H, "Orders per 1k · by channel"), width="stretch")
+
+        elif cur in ("Decision map", "Ranked segments"):
+            dec, _ = M.decisions(df_f, int(th))
+            if cur == "Decision map":
+                plot = dec[dec["mailed"] >= max(int(th) // 10, 500)].copy()
+                if len(plot):
+                    lo, hi = plot["pl_per_1k"].quantile([0.02, 0.98])
+                    plot["y"] = plot["pl_per_1k"].clip(lo, hi)
+                    plot["size"] = plot["net_pl"].abs().clip(lower=1)
+                    f2 = px.scatter(plot, x="mailed", y="y", color="zone", size="size", size_max=36, log_x=True, hover_name="segment",
+                                    color_discrete_map=ZONE_COLORS, category_orders={"zone": M.ZONES},
+                                    hover_data={"y": False, "size": False, "pl_per_1k": ":+,.0f", "mailed": ":,", "net_pl": ":+,.0f", "reason": True})
+                    f2.update_traces(marker=dict(line=dict(color="#fff", width=2)))
+                    f2.add_vline(x=th, line_dash="dash", line_color="#666", annotation_text=f"{th / 1000:,.0f}K threshold")
+                    f2.add_hline(y=0, line_color="#999", line_width=1)
+                    if bench is not None:
+                        f2.add_hline(y=bench, line_dash="dot", line_color=BLUE, annotation_text=f"portfolio {bench:+,.0f}/1k", annotation_position="bottom right")
+                    f2.update_layout(xaxis_title="Mailed (log scale)", yaxis_title="Net P/L per 1,000", legend=dict(orientation="h", y=1.08, x=1, xanchor="right", title=None))
+                    st.plotly_chart(style(f2, H), width="stretch")
+            else:
+                r1, r2 = st.columns([1, 1.15])
+                ranked = dec[dec["mailed"] >= th].sort_values("pl_per_1k", ascending=False)
+                r1.dataframe(ranked[["segment", "zone", "pl_per_1k", "mailed"]],
+                             hide_index=True, width="stretch", height=H, column_config={
+                                 "mailed": st.column_config.NumberColumn(format="localized"),
+                                 "pl_per_1k": st.column_config.NumberColumn("P/L /1k", format="%+.0f"),
+                                 "q_months": st.column_config.NumberColumn("months ≥10K"), "pos_months": st.column_config.NumberColumn("positive")})
+                with r2:
+                    sc1, sc2 = st.columns(2)
+                    mb = sc1.selectbox("Month", months, index=months.index(db), format_func=lambda m: f"{MON[m]} {m[:4]}",
+                                       key="f_mb", label_visibility="collapsed")
+                    ma = sc2.selectbox("vs", months, index=months.index(da), format_func=lambda m: f"vs {MON[m]} {m[:4]}",
+                                       key="f_ma", label_visibility="collapsed")
+                    cm = M.compare_months(df_nm, ma, mb, int(th))
+                    rk = cm["ranking"][["segment", "rank_b", "pl_per_1k_b", "mailed_b", "rank_a", "pl_per_1k_a", "rate_change"]].rename(columns={
+                        "rank_b": f"# {MON[mb]}", "pl_per_1k_b": f"/1k {MON[mb]}", "mailed_b": f"mailed {MON[mb]}",
+                        "rank_a": f"# {MON[ma]}", "pl_per_1k_a": f"/1k {MON[ma]}", "rate_change": "Δ /1k"})
+                    st.dataframe(rk, hide_index=True, width="stretch", height=H - 52, column_config={
+                        f"/1k {MON[ma]}": st.column_config.NumberColumn(format="%+.0f"), f"/1k {MON[mb]}": st.column_config.NumberColumn(format="%+.0f"),
+                        "Δ /1k": st.column_config.NumberColumn(format="%+.0f"), f"mailed {MON[mb]}": st.column_config.NumberColumn(format="localized"),
+                        f"# {MON[ma]}": st.column_config.NumberColumn(format="%d"), f"# {MON[mb]}": st.column_config.NumberColumn(format="%d")})
 
 # ============================================================================= RIGHT: ASSISTANT (always open)
 with right:
@@ -450,7 +437,7 @@ with right:
         def h(x):
             return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", x)
 
-        with st.container(height=360, border=False):
+        with st.container(height=330, border=False):
             st.markdown(f"<div style='font-weight:700;color:#0f172a;margin:2px 0 8px'>Campaign report · {rep['period']}</div>"
                         "<div class='rsec r1'><h5>What happened</h5><ul>" + "".join(f"<li>{h(x)}</li>" for x in rep["happened"]) + "</ul></div>"
                         "<div class='rsec r2'><h5>For the next campaign</h5><ol>" + "".join(f"<li>{h(x)}</li>" for x in rep["next"]) + "</ol></div>"
@@ -466,7 +453,7 @@ with right:
         for i, (lbl, q) in enumerate(examples.items()):
             if ex[i].button(lbl, key=f"ex{i}", width="stretch", help=q):
                 clicked = q
-        with st.container(height=440, border=False):
+        with st.container(height=250, border=False):
             for msg in st.session_state.chat:
                 if msg["role"] == "note":
                     st.info(msg["content"])
