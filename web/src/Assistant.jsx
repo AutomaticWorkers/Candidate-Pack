@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { api, num } from "./lib.js";
+import { api, num } from "./lib.jsx";
 import { Chevron } from "./ui.jsx";
 
 const SUGGESTIONS = [

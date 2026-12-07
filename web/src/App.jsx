@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { api } from "./lib.js";
+import { api } from "./lib.jsx";
 import { Center } from "./ui.jsx";
 import Filters from "./Filters.jsx";
 import Assistant from "./Assistant.jsx";

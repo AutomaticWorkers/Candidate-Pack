@@ -15,9 +15,9 @@ pip install -r requirements.txt
 copy .env.example .env      # approved model access: ANTHROPIC_API_KEY (or gateway URL + token)
 python server.py            # opens http://localhost:8000
 ```
-Windows: double-click `run.bat`. The dashboard works without a key; only the assistant needs model access.
+Windows: `run.bat` (in the Git repository) does the same. The dashboard works without a key; only the assistant needs model access.
 CLI alternative for the assistant: `python ask.py` (`/reload [folder]`, `/filters`, `/reset`, `/quit`).
-Front-end development: `cd web && npm install && npm run dev` (Vite proxies `/api` to the Python server); `npm run build` refreshes `web/dist`.
+Front-end development: `cd web && npm install && npm run dev` (Vite proxies `/api` to the Python server); `npm run build` refreshes `web/dist/index.html` (one self-contained file).
 The earlier Streamlit prototype is kept as `streamlit run app.py`.
 
 **Refresh demo:** `python make_replacement.py` builds `data_replacement_demo/` (synthetic re-export: restated August P/L, new

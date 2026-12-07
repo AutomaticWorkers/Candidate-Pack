@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Chip, ChipGroup, Dropdown } from "./ui.jsx";
-import { api, mon, num } from "./lib.js";
+import { api, mon, num } from "./lib.jsx";
 
 const label = (v, all) => (v.length === 0 ? all : v.length === 1 ? v[0] : `${v[0]} +${v.length - 1}`);
 const STATUS = { PASS: "#0aac23", INFO: "#9a9ea6", WARN: "#f2a600", FAIL: "#dc3c3d" };

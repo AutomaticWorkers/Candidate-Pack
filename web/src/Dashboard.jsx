@@ -3,7 +3,7 @@ import {
   Bar, BarChart, CartesianGrid, Cell, LabelList, ReferenceLine, ResponsiveContainer,
   Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis,
 } from "recharts";
-import { CHANNELS, COLORS, ZONE, ZONES, axisK, mon, monY, niceScale, num, short, signed, sshort } from "./lib.js";
+import { CHANNELS, COLORS, ZONE, ZONES, axisK, mon, monY, niceScale, num, short, signed, sshort } from "./lib.jsx";
 import { Chevron, Spark, Table, Tip } from "./ui.jsx";
 
 const AXIS = { fontSize: 11, fill: "#9a9ea6" };
