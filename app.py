@@ -36,11 +36,9 @@ html, body, .stApp, .stMarkdown, button, input, textarea, [data-testid="stMetric
 .stApp{background:#f3f5fa}
 header[data-testid="stHeader"], #MainMenu, footer, [data-testid="stToolbar"], [data-testid="stDecoration"]{display:none !important}
 [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"]{display:none}
-.block-container{padding-top:.7rem;padding-bottom:1rem;max-width:1720px}
-.hero{background:linear-gradient(115deg,#0a1b33 0%,#12345f 55%,#1d5fd1 100%);border-radius:16px;padding:16px 24px;text-align:center;
-      box-shadow:0 8px 22px rgba(13,38,76,.2);margin-bottom:10px;position:relative;overflow:hidden}
-.hero:after{content:"";position:absolute;right:-80px;top:-80px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.06)}
-.hero h1{color:#fff !important;font-size:2rem !important;font-weight:800 !important;letter-spacing:-.03em;margin:0 !important;padding:0 !important}
+.block-container{padding:.6rem 1.4rem 1rem 1.4rem;max-width:100% !important}
+.hero{text-align:center;padding:4px 0 6px}
+.hero h1{color:#191919 !important;font-size:2.05rem !important;font-weight:800 !important;letter-spacing:-.03em;margin:0 !important;padding:0 !important}
 .hero .sub{color:#c7d6f0;font-size:.95rem;margin-top:2px}
 .hero .badge{display:inline-block;background:rgba(255,255,255,.14);color:#e8f0ff;border:1px solid rgba(255,255,255,.22);
              border-radius:999px;padding:2px 10px;font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
@@ -49,21 +47,20 @@ div[data-testid="stPopover"] button{background:#fff;border:1px solid #dfe5ef;bor
 div[data-testid="stPopover"] button:hover{border-color:#1d5fd1;color:#1d5fd1}
 .ctx{text-align:center;margin:4px 0 8px 0}
 .chip{display:inline-block;background:#fff;border:1px solid #e3e8f0;border-radius:999px;padding:3px 12px;margin:0 4px 4px 0;font-size:.88rem;color:#374151}
-.kpi{background:#fff;border:1px solid #e6ebf2;border-radius:14px;padding:10px 14px;box-shadow:0 2px 6px rgba(16,24,40,.05);border-top:4px solid var(--c)}
-.kpi .l{color:#666;font-size:.95rem;font-weight:600}
-.kpi .v{color:#191919;font-size:2.35rem;font-weight:800;letter-spacing:-.02em;margin:2px 0 0}
-.kpi .d{font-size:.88rem;font-weight:600}
+.kpi{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:10px 14px 8px}
+.kpi .top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.kpi .l{color:#666;font-size:.9rem;font-weight:600;white-space:nowrap}
+.kpi .v{color:#191919;font-size:2.7rem;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-top:2px}
+.kpi .d{font-size:1rem;font-weight:800;white-space:nowrap}
 .up{color:#15803d}.down{color:#b91c1c}.flat{color:#6b7280}
-.act{background:#fff;border:1px solid #e6ebf2;border-radius:14px;padding:11px 14px 10px;box-shadow:0 2px 8px rgba(16,24,40,.06);
-     border-top:5px solid var(--c);min-height:0}
-.act .pill{display:inline-block;background:var(--bg);color:var(--c);font-weight:800;font-size:.78rem;letter-spacing:.07em;border-radius:999px;padding:3px 11px}
-.act .seg{font-size:1.05rem;font-weight:800;color:#0f172a;margin:5px 0 6px;line-height:1.2}
-.act .stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f8fafc;border-radius:10px;padding:6px 10px}
-.act .n{font-size:1.5rem;font-weight:800;color:#191919;letter-spacing:-.02em}
-.act .n.k{color:#0f172a}
-.act .u{font-size:.78rem;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
-.act .txt{color:#4b5563;font-size:.82rem;line-height:1.35;margin-top:6px}
-.st-key-c_month, .st-key-c_ls, .st-key-tabs{background:#fff;border:1px solid #e6ebf2;border-radius:14px;padding:6px 10px 2px;box-shadow:0 2px 8px rgba(16,24,40,.05)}
+.act{background:#fff;border:1px solid #e5e7eb;border-left:4px solid var(--c);border-radius:12px;padding:9px 13px}
+.act .tag{font-size:.75rem;font-weight:800;letter-spacing:.08em;color:var(--c)}
+.act .seg{font-size:1.02rem;font-weight:700;color:#191919;margin:1px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act .big{font-size:1.9rem;font-weight:800;color:#191919;letter-spacing:-.02em;line-height:1.15}
+.act .big small{font-size:.9rem;color:#666;font-weight:600}
+.act .vol{font-size:1rem;color:#191919;font-weight:700;margin-left:8px}
+.act .txt{color:#555;font-size:.85rem;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-key-c_month, .st-key-c_ls, .st-key-tabs{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:6px 10px 2px;}
 .stTabs [data-baseweb="tab-list"]{gap:6px;background:#f3f5fa;padding:5px;border-radius:12px}
 .stTabs [data-baseweb="tab"]{border-radius:9px;padding:6px 14px;height:auto;background:transparent}
 .stTabs [aria-selected="true"]{background:#fff;box-shadow:0 1px 3px rgba(16,24,40,.12)}
@@ -71,14 +68,17 @@ div[data-testid="stPopover"] button:hover{border-color:#1d5fd1;color:#1d5fd1}
 .stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"]{display:none}
 .st-key-assist{position:sticky;top:1rem;background:#fff;border:1px solid #e6ebf2;border-radius:20px;padding:0 16px 14px;
       box-shadow:0 10px 30px rgba(16,24,40,.08);overflow:hidden}
-.ahead{background:linear-gradient(115deg,#0a1b33,#1d5fd1);margin:0 -16px 8px;padding:10px 16px;color:#fff}
+.ahead{background:#191919;margin:0 -16px 8px;padding:10px 16px;color:#fff}
 .ahead .t{font-size:1.1rem;font-weight:800}.ahead .s{color:#c7d6f0;font-size:.86rem}
 .rsec{border-radius:10px;padding:7px 11px;margin-bottom:6px;font-size:.85rem;line-height:1.4;color:#1f2937}
 .rsec h5{margin:0 0 4px 0;font-size:.82rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
 .rsec ul, .rsec ol{margin:0;padding-left:1.1rem}.rsec li{margin:2px 0}
 .r1{background:#eef4ff}.r1 h5{color:#1d4ed8}.r2{background:#ecfdf3}.r2 h5{color:#15803d}.r3{background:#fff8e6}.r3 h5{color:#a16207}
-div[data-testid="stChatMessage"]{background:#f8fafc;border-radius:14px}
-.st-key-fbar{background:#fff;border:1px solid #e6ebf2;border-radius:14px;padding:8px 12px 2px;box-shadow:0 2px 6px rgba(16,24,40,.05)}
+div[data-testid="stChatMessage"]{background:#f8fafc;border-radius:12px}
+.st-key-cmp{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:6px 10px 2px}
+.cmpl{font-size:.78rem;font-weight:700;color:#666;letter-spacing:.06em;text-transform:uppercase;margin:0}
+.st-key-cmp [data-testid="stSelectbox"]{margin-bottom:-8px}
+.st-key-fbar{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:6px 10px 0;}
 div[data-testid="stButtonGroup"] button{border-radius:999px !important;font-weight:600}
 div[data-testid="stButtonGroup"] button[aria-checked="true"], div[data-testid="stButtonGroup"] button[kind*="Active"]{background:#257de0 !important;color:#fff !important;border-color:#257de0 !important}
 </style>""", unsafe_allow_html=True)
@@ -153,9 +153,35 @@ brands = sorted(b for b in df_all["brand"].unique() if b != M.UNMATCHED) + [M.UN
 cats = sorted(c for c in df_all["category"].unique() if c != M.UNMATCHED) + [M.UNMATCHED]
 lsrc = sorted(df_all["list_source"].unique())
 
-st.markdown("<div class='hero'><h1>🤖 AI Marketing Decision Maker</h1></div>", unsafe_allow_html=True)
+st.markdown("<div class='hero'><h1>AI Marketing Decision Maker</h1></div>", unsafe_allow_html=True)
 
 MON = {m: pd.Timestamp(m + "-01").strftime("%b") for m in months}
+
+
+ALL = "All"
+
+
+def all_pills(col, key, options, fmt=None):
+    if key not in st.session_state:
+        st.session_state[key] = [ALL]
+        st.session_state[key + "_prev"] = [ALL]
+
+    def cb():
+        v = list(st.session_state[key] or [])
+        prev = st.session_state.get(key + "_prev", [ALL])
+        if ALL in v and ALL not in prev:
+            v = [ALL]
+        elif ALL in v and len(v) > 1:
+            v = [x for x in v if x != ALL]
+        if not v or len([x for x in v if x != ALL]) == len(options):
+            v = [ALL]
+        st.session_state[key] = v
+        st.session_state[key + "_prev"] = v
+
+    col.pills(key, [ALL] + list(options), selection_mode="multi", key=key, on_change=cb, label_visibility="collapsed",
+              format_func=lambda x: x if x == ALL else (fmt(x) if fmt else x))
+    v = st.session_state.get(key) or [ALL]
+    return [] if ALL in v else v
 
 
 def val(key, all_label):
@@ -164,26 +190,20 @@ def val(key, all_label):
 
 
 with st.container(key="fbar"):
-    fb = st.columns([2.5, 2.9, 1.1, 1.1, 1, 0.9, 0.9], vertical_alignment="center")
-    sel_months = fb[0].pills("Months", months, selection_mode="multi", format_func=lambda m: MON[m],
-                             key="f_months", label_visibility="collapsed") or []
-    sel_ls = fb[1].pills("List source", lsrc, selection_mode="multi", key="f_ls", label_visibility="collapsed") or []
+    fb = st.columns([2.3, 3.3, 1, 1, 0.8, 0.8], vertical_alignment="center")
+    sel_months = all_pills(fb[0], "f_months", months, fmt=lambda m: MON[m])
+    sel_ls = all_pills(fb[1], "f_ls", lsrc)
     with fb[2].popover(val("f_brand", "All brands"), width="stretch"):
         sel_brand = st.pills("Brand", brands, selection_mode="multi", key="f_brand") or []
     with fb[3].popover(val("f_cat", "All categories"), width="stretch"):
         sel_cat = st.pills("Category", cats, selection_mode="multi", key="f_cat") or []
     da, db = (months[-2] if len(months) > 1 else months[0]), months[-1]
-    ma = st.session_state.get("f_ma") or da
-    mb = st.session_state.get("f_mb") or db
-    with fb[4].popover(f"{MON[ma]} vs {MON[mb]}", width="stretch"):
-        ma = st.segmented_control("Month A", months, default=da, format_func=lambda m: MON[m], key="f_ma") or da
-        mb = st.segmented_control("Month B", months, default=db, format_func=lambda m: MON[m], key="f_mb") or db
     th_now = st.session_state.get("f_th") or M.THRESHOLD
-    with fb[5].popover(f"≥ {th_now / 1000:,.0f}k mailed", width="stretch"):
+    with fb[4].popover(f"≥{th_now / 1000:,.0f}K", width="stretch"):
         th = st.segmented_control("Ranking threshold", [5_000, 10_000, 20_000, 50_000], default=M.THRESHOLD,
                                   format_func=lambda v: f"{v / 1000:,.0f}k", key="f_th") or M.THRESHOLD
 store.threshold = int(th)
-with fb[6].popover(f"Data {store.current.meta['version']}", width="stretch"):
+with fb[5].popover("Data", width="stretch"):
     meta = store.current.meta
     st.caption(f"Loaded {meta['loaded_at']} · {meta['rows']:,} rows")
     for k, v in meta["files"].items():
@@ -192,7 +212,7 @@ with fb[6].popover(f"Data {store.current.meta['version']}", width="stretch"):
                            help="File name decides which workbook is replaced (Results / Catalog / Response).")
     folder = st.text_input("…or reload from folder", value=str(Path(meta["folder"]).name),
                            help="Demo: data_replacement_demo (synthetic replacement made by make_replacement.py)")
-    if st.button("🔄 Refresh data", type="primary", width="stretch"):
+    if st.button("Refresh data", type="primary", width="stretch"):
         with st.spinner("Reloading, validating, comparing…"):
             target = folder
             if ups:
@@ -228,54 +248,66 @@ with left:
         st.info(n, icon="ℹ️")
     tot = M.summarize(df_f).iloc[0]
     allt = M.summarize(df_all).iloc[0]
-    mo_all = M.summarize(df_f, "month")
+    def short(v, dec=0):
+        a_ = abs(v)
+        if a_ >= 1e6:
+            return f"{v / 1e6:,.2f}M"
+        if a_ >= 1e4:
+            return f"{v / 1e3:,.0f}K"
+        if a_ >= 1e3:
+            return f"{v / 1e3:,.1f}K"
+        return f"{v:,.{dec}f}"
 
-    def delta(col, fmt, good_up=True):
-        if len(mo_all) < 2:
-            return "<span class='flat'>single month</span>"
-        a_, b_ = mo_all.iloc[-2], mo_all.iloc[-1]
-        dv = b_[col] - a_[col]
-        cls = "flat" if dv == 0 else ("up" if (dv > 0) == good_up else "down")
-        return f"<span class='{cls}'>{'▲' if dv > 0 else '▼'} {fmt(dv)}</span> <span class='flat'>{b_.month} vs {a_.month}</span>"
+    kc = st.columns([0.85, 1, 1, 1, 1], vertical_alignment="center")
+    with kc[0].container(key="cmp"):
+        st.markdown("<p class='cmpl'>Compare</p>", unsafe_allow_html=True)
+        mb = st.selectbox("Month B", months, index=months.index(db), format_func=lambda m: f"{MON[m]} {m[:4]}", key="f_mb", label_visibility="collapsed")
+        st.markdown("<p class='cmpl'>vs</p>", unsafe_allow_html=True)
+        ma = st.selectbox("Month A", months, index=months.index(da), format_func=lambda m: f"{MON[m]} {m[:4]}", key="f_ma", label_visibility="collapsed")
+    mm = M.summarize(df_nm, "month").set_index("month")
 
-    tiles = [("Volume mailed", M.fmt_int(tot.mailed), delta("mailed", lambda v: f"{v:+,.0f}"), "#1d5fd1"),
-             ("Actual Net P/L", f"{tot.net_pl:,.0f}", delta("net_pl", lambda v: f"{v:+,.0f}"), "#0f766e"),
-             ("Net P/L per 1,000 mailed", M.fmt_rate(tot.pl_per_1k), delta("pl_per_1k", lambda v: f"{v:+,.1f}"), "#7c3aed"),
-             ("Net orders per 1,000", f"{tot.orders_per_1k:,.2f}", delta("orders_per_1k", lambda v: f"{v:+,.2f}"), "#ea580c")]
-    k = st.columns(4)
-    for col_, (l_, v_, d_, c_) in zip(k, tiles):
-        col_.markdown(f"<div class='kpi' style='--c:{c_}'><div class='l'>{l_}</div><div class='v'>{v_}</div><div class='d'>{d_}</div></div>",
+    def delta(col, dec=0):
+        if ma not in mm.index or mb not in mm.index or ma == mb:
+            return ""
+        dv = mm.loc[mb, col] - mm.loc[ma, col]
+        cls = "flat" if round(dv, dec) == 0 else ("up" if dv > 0 else "down")
+        return f"<span class='d {cls}' title='{MON[mb]} vs {MON[ma]}'>{'▲' if dv > 0 else '▼'} {short(abs(dv), dec)}</span>"
+
+    tiles = [("Mailed", short(tot.mailed), f"{tot.mailed:,.0f}", delta("mailed")),
+             ("Net P/L", short(tot.net_pl), f"{tot.net_pl:,.0f}", delta("net_pl")),
+             ("P/L per 1k", f"{tot.pl_per_1k:+,.0f}", f"{tot.pl_per_1k:+,.1f}", delta("pl_per_1k")),
+             ("Orders per 1k", f"{tot.orders_per_1k:,.1f}", f"{tot.orders_per_1k:,.2f}", delta("orders_per_1k", 1))]
+    for col_, (l_, v_, exact, d_) in zip(kc[1:], tiles):
+        col_.markdown(f"<div class='kpi'><div class='top'><span class='l'>{l_}</span>{d_}</div><div class='v' title='{exact}'>{v_}</div></div>",
                       unsafe_allow_html=True)
 
     acts = M.recommend_actions(df_f, int(th))
     bench = acts["benchmark_pl_per_1k"]
 
     def card(col, cls, tag, items, kind):
+        c_ = {"scale": "#0aac23", "pause": "#dc3c3d"}.get(kind, "#d28e05")
         if not items:
-            col.markdown(f"<div class='act' style='--c:#64748b;--bg:#f1f5f9'><span class='pill'>{tag}</span><div class='seg'>No segment meets the rule</div>"
-                         f"<div class='txt'>under the current filters (threshold {th:,}).</div></div>", unsafe_allow_html=True)
+            col.markdown(f"<div class='act' style='--c:#999'><div class='tag'>{tag}</div><div class='seg'>No segment meets the rule</div>"
+                         f"<div class='txt'>threshold {th:,} mailed</div></div>", unsafe_allow_html=True)
             return
         x = items[0]
         if kind == "scale":
-            extra = f"Each extra 10,000 mailed ≈ <b>{x['pl_per_1k'] * 10:+,.0f}</b> if the rate holds — scale in steps."
-            why = x["reason"]
+            line = f"+{x['pl_per_1k'] * 10 / 1000:,.1f}K per extra 10K mailed · {x['positive_months']}/{x['qualifying_months']} months positive"
         elif kind == "pause":
-            extra = f"Not mailing it at this volume avoids ≈ <b>{abs(x['net_pl']):,.0f}</b>."
-            why = f"negative in {x['qualifying_months'] - x['positive_months']} of {x['qualifying_months']} month(s) with ≥ {th:,} mailed"
+            line = f"Avoids {abs(x['net_pl']) / 1000:,.1f}K loss · {x['qualifying_months'] - x['positive_months']}/{x['qualifying_months']} months negative"
         else:
-            extra = f"Mail a controlled cell to reach {th:,} before deciding." if x["mailed"] < th else "Hold volume, re-read next month."
-            why = x["reason"]
-        c_, bg_ = {"scale": ("#15803d", "#dcfce7"), "pause": ("#b91c1c", "#fee2e2")}.get(kind, ("#a16207", "#fef3c7"))
-        col.markdown(
-            f"<div class='act' style='--c:{c_};--bg:{bg_}'><span class='pill'>{tag}</span><div class='seg'>{x['segment']}</div>"
-            f"<div class='stats'><div><div class='n'>{x['pl_per_1k']:+,.0f}</div><div class='u'>Net P/L per 1,000</div></div>"
-            f"<div><div class='n k'>{x['mailed']:,}</div><div class='u'>mailed</div></div></div>"
-            f"<div class='txt'>Net P/L <b>{x['net_pl']:+,.0f}</b> · {why}<br>{extra}</div></div>", unsafe_allow_html=True)
+            line = (f"Only {x['mailed']:,} mailed — test to {th / 1000:,.0f}K" if x["mailed"] < th
+                    else f"Positive {x['positive_months']}/{x['qualifying_months']} months — re-read")
+        vol = f"{x['mailed'] / 1000:,.0f}K" if x["mailed"] >= 1000 else f"{x['mailed']:,}"
+        col.markdown(f"<div class='act' style='--c:{c_}'><div class='tag'>{tag}</div><div class='seg' title=\"{x['segment']}\">{x['segment']}</div>"
+                     f"<div class='big'>{x['pl_per_1k']:+,.0f}<small> /1k</small><span class='vol'>{vol} mailed</span></div>"
+                     f"<div class='txt' title=\"{x['reason']}\">{line}</div></div>", unsafe_allow_html=True)
 
     a = st.columns(3)
-    card(a[0], "scale", "ACTION 1 · SCALE", acts["scale"], "scale")
-    card(a[1], "pause", "ACTION 2 · PAUSE", acts["pause"], "pause")
-    card(a[2], "evid", "GATHER EVIDENCE", acts["evidence"], "evidence")
+    card(a[0], "scale", "SCALE", acts["scale"], "scale")
+    card(a[1], "pause", "PAUSE", acts["pause"], "pause")
+    card(a[2], "evid", "TEST MORE", acts["evidence"], "evidence")
+    st.markdown("<div style='height:6px'></div>", unsafe_allow_html=True)
 
     c1, c2 = st.columns(2)
     mo = M.summarize(df_f, "month")
@@ -294,12 +326,12 @@ with left:
                           text=[f"{r:+,.0f}" for r in ls["pl_per_1k"]],
                           textposition="outside", cliponaxis=False, textfont=dict(size=14, color="#191919")))
     lo_, hi_ = float(min(ls["pl_per_1k"].min(), 0)), float(max(ls["pl_per_1k"].max(), 0))
-    f3.update_layout(xaxis=dict(range=[lo_ * 1.3 - 60, hi_ * 1.3 + 60], zeroline=True, zerolinecolor="#57606a"))
+    f3.update_layout(xaxis=dict(range=[lo_ * 1.3 - 60, hi_ * 1.45 + 120], zeroline=True, zerolinecolor="#57606a"))
     c2.container(key="c_ls").plotly_chart(style(f3, 300, "Net P/L per 1,000 · by list source (k = mailed)"), width="stretch")
 
     st.write("")
     tabs_box = st.container(key="tabs")
-    t1, t2, t3, t4, t5 = tabs_box.tabs(["🎯 Segments", "↔️ Month vs month", "📞 Order channels", "🔁 What changed", "🧪 Data checks"])
+    t1, t2, t3, t4, t5 = tabs_box.tabs(["Segments", "Month vs month", "Order channels", "What changed", "Data checks"])
     with t1:
         dec, _ = M.decisions(df_f, int(th))
         plot = dec[dec["mailed"] >= max(int(th) // 10, 500)].copy()
@@ -400,7 +432,7 @@ with right:
         if bot and st.session_state.synced != json.dumps(applied, sort_keys=True):
             bot.set_filters(applied)  # dashboard filters become the assistant's starting context
             st.session_state.synced = json.dumps(applied, sort_keys=True)
-        st.markdown("<div class='ahead'><div class='t'>🤖 AI assistant</div></div>", unsafe_allow_html=True)
+        st.markdown("<div class='ahead'><div class='t'>AI assistant</div></div>", unsafe_allow_html=True)
         rep = M.campaign_report(df_f, int(th))
 
         def h(x):
@@ -414,9 +446,9 @@ with right:
                            if rep["check"] else ""), unsafe_allow_html=True)
         if bot is None:
             st.error("Assistant not available: " + st.session_state.get("assistant_error", "set ANTHROPIC_API_KEY (or gateway) in .env"))
-        examples = {"🎯 Scale / pause": "What should we scale and what should we pause in August?",
-                    "📮 External": "Same filters, but only external lists: mailed volume, Net P/L per 1,000 and orders by channel.",
-                    "🔁 What changed": "What changed after the data refresh, what deserves attention, and which action should we take first?"}
+        examples = {"Scale / pause": "What should we scale and what should we pause in August?",
+                    "External lists": "Same filters, but only external lists: mailed volume, Net P/L per 1,000 and orders by channel.",
+                    "What changed": "What changed after the data refresh, what deserves attention, and which action should we take first?"}
         clicked = None
         ex = st.columns(3)
         for i, (lbl, q) in enumerate(examples.items()):
