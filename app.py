@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 from datetime import datetime
 from pathlib import Path
@@ -24,31 +25,58 @@ st.set_page_config(page_title="AI Marketing Decision Maker", page_icon="📬", l
 
 ZONE_COLORS = {"Scale": "#1a7f37", "Keep": "#8c959f", "Gather evidence": "#d4a72c", "Pause": "#cf222e"}
 CH_COLORS = {"Mail": "#0969da", "Phone": "#8250df", "Web": "#1f883d", "Unknown": "#afb8c1"}
-BLUE = "#0969da"
+BLUE = "#1d5fd1"
 FONT = dict(size=15)
 
 st.markdown("""
 <style>
-html, body, [class*="css"] {font-size:17px}
-.block-container{padding-top:3.4rem;padding-bottom:1rem;max-width:100%}
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+html, body, .stApp, .stMarkdown, button, input, textarea, [data-testid="stMetricValue"] {font-family:'Inter',system-ui,sans-serif !important}
+.stApp{background:#f3f5fa}
+header[data-testid="stHeader"], #MainMenu, footer, [data-testid="stToolbar"], [data-testid="stDecoration"]{display:none !important}
 [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"]{display:none}
-.title{text-align:center;font-size:2.5rem;font-weight:800;margin:0;letter-spacing:-.02em}
-.subtitle{text-align:center;color:#57606a;font-size:1.05rem;margin:0 0 .6rem 0}
-.ctx{text-align:center;margin:.2rem 0 .8rem 0}
-.chip{display:inline-block;background:#eef2f6;border-radius:14px;padding:2px 11px;margin:0 4px 4px 0;font-size:.9rem}
-.card{border-radius:12px;padding:14px 18px;border:1px solid #d0d7de;min-height:215px}
-.card.scale{border-left:8px solid #1a7f37;background:#f3fbf5}
-.card.pause{border-left:8px solid #cf222e;background:#fff6f6}
-.card.evid{border-left:8px solid #d4a72c;background:#fffbea}
-.card .tag{font-size:.85rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#57606a}
-.card .seg{font-size:1.3rem;font-weight:800;margin:3px 0 8px 0}
-.card .num{font-size:1.7rem;font-weight:800}
-.card .sub{color:#4b535c;font-size:.95rem;line-height:1.4}
-div[data-testid="stMetricValue"]{font-size:2.1rem;font-weight:700}
-div[data-testid="stMetricLabel"] p{font-size:1rem}
-.st-key-assist{position:sticky;top:3.6rem;background:#fafbfc;border:1px solid #d0d7de;border-radius:14px;padding:12px 14px}
-.stTabs [data-baseweb="tab"] p{font-size:1.05rem;font-weight:600}
-div[data-testid="stPopover"] button{font-size:1rem;font-weight:600;min-height:2.8rem}
+.block-container{padding-top:.7rem;padding-bottom:1rem;max-width:1720px}
+.hero{background:linear-gradient(115deg,#0a1b33 0%,#12345f 55%,#1d5fd1 100%);border-radius:18px;padding:14px 24px 12px;text-align:center;
+      box-shadow:0 8px 22px rgba(13,38,76,.2);margin-bottom:10px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-80px;top:-80px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.06)}
+.hero h1{color:#fff !important;font-size:2rem !important;font-weight:800 !important;letter-spacing:-.03em;margin:0 !important;padding:0 !important}
+.hero .sub{color:#c7d6f0;font-size:.95rem;margin-top:2px}
+.hero .badge{display:inline-block;background:rgba(255,255,255,.14);color:#e8f0ff;border:1px solid rgba(255,255,255,.22);
+             border-radius:999px;padding:2px 10px;font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+div[data-testid="stPopover"] button{background:#fff;border:1px solid #dfe5ef;border-radius:10px;min-height:2.4rem;font-weight:600;font-size:.9rem;
+      box-shadow:0 1px 2px rgba(16,24,40,.05);color:#1f2937}
+div[data-testid="stPopover"] button:hover{border-color:#1d5fd1;color:#1d5fd1}
+.ctx{text-align:center;margin:4px 0 8px 0}
+.chip{display:inline-block;background:#fff;border:1px solid #e3e8f0;border-radius:999px;padding:3px 12px;margin:0 4px 4px 0;font-size:.88rem;color:#374151}
+.kpi{background:#fff;border:1px solid #e6ebf2;border-radius:14px;padding:10px 14px;box-shadow:0 2px 6px rgba(16,24,40,.05);border-top:4px solid var(--c)}
+.kpi .l{color:#6b7280;font-size:.82rem;font-weight:600}
+.kpi .v{color:#0f172a;font-size:1.65rem;font-weight:800;letter-spacing:-.02em;margin:2px 0 0}
+.kpi .d{font-size:.8rem;font-weight:600}
+.up{color:#15803d}.down{color:#b91c1c}.flat{color:#6b7280}
+.act{background:#fff;border:1px solid #e6ebf2;border-radius:14px;padding:11px 14px 10px;box-shadow:0 2px 8px rgba(16,24,40,.06);
+     border-top:5px solid var(--c);min-height:0}
+.act .pill{display:inline-block;background:var(--bg);color:var(--c);font-weight:800;font-size:.78rem;letter-spacing:.07em;border-radius:999px;padding:3px 11px}
+.act .seg{font-size:1.05rem;font-weight:800;color:#0f172a;margin:5px 0 6px;line-height:1.2}
+.act .stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f8fafc;border-radius:10px;padding:6px 10px}
+.act .n{font-size:1.3rem;font-weight:800;color:var(--c);letter-spacing:-.02em}
+.act .n.k{color:#0f172a}
+.act .u{font-size:.78rem;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.act .txt{color:#4b5563;font-size:.82rem;line-height:1.35;margin-top:6px}
+.st-key-c_month, .st-key-c_ls, .st-key-tabs{background:#fff;border:1px solid #e6ebf2;border-radius:14px;padding:6px 10px 2px;box-shadow:0 2px 8px rgba(16,24,40,.05)}
+.stTabs [data-baseweb="tab-list"]{gap:6px;background:#f3f5fa;padding:5px;border-radius:12px}
+.stTabs [data-baseweb="tab"]{border-radius:9px;padding:6px 14px;height:auto;background:transparent}
+.stTabs [aria-selected="true"]{background:#fff;box-shadow:0 1px 3px rgba(16,24,40,.12)}
+.stTabs [data-baseweb="tab"] p{font-size:1rem;font-weight:600}
+.stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"]{display:none}
+.st-key-assist{position:sticky;top:1rem;background:#fff;border:1px solid #e6ebf2;border-radius:20px;padding:0 16px 14px;
+      box-shadow:0 10px 30px rgba(16,24,40,.08);overflow:hidden}
+.ahead{background:linear-gradient(115deg,#0a1b33,#1d5fd1);margin:0 -16px 8px;padding:10px 16px;color:#fff}
+.ahead .t{font-size:1.1rem;font-weight:800}.ahead .s{color:#c7d6f0;font-size:.86rem}
+.rsec{border-radius:10px;padding:7px 11px;margin-bottom:6px;font-size:.85rem;line-height:1.4;color:#1f2937}
+.rsec h5{margin:0 0 4px 0;font-size:.82rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.rsec ul, .rsec ol{margin:0;padding-left:1.1rem}.rsec li{margin:2px 0}
+.r1{background:#eef4ff}.r1 h5{color:#1d4ed8}.r2{background:#ecfdf3}.r2 h5{color:#15803d}.r3{background:#fff8e6}.r3 h5{color:#a16207}
+div[data-testid="stChatMessage"]{background:#f8fafc;border-radius:14px}
 </style>""", unsafe_allow_html=True)
 
 # ----------------------------------------------------------------------------- state
@@ -105,8 +133,12 @@ def lab(name, key, total=None):
 
 
 def style(fig, h=380, title=None):
-    fig.update_layout(height=h, margin=dict(l=10, r=10, t=55 if title else 15, b=10), plot_bgcolor="white", font=FONT,
-                      title=dict(text=title, font=dict(size=18)) if title else None)
+    fig.update_layout(height=h, margin=dict(l=8, r=8, t=52 if title else 12, b=8), plot_bgcolor="#fff", paper_bgcolor="rgba(0,0,0,0)",
+                      font=dict(family="Inter, system-ui, sans-serif", size=14, color="#334155"),
+                      title=dict(text=title, font=dict(size=17, color="#0f172a"), x=0.01) if title else None,
+                      hoverlabel=dict(font_family="Inter"))
+    fig.update_xaxes(gridcolor="#eef1f6", linecolor="#e2e8f0")
+    fig.update_yaxes(gridcolor="#eef1f6", linecolor="#e2e8f0")
     return fig
 
 
@@ -117,8 +149,8 @@ brands = sorted(b for b in df_all["brand"].unique() if b != M.UNMATCHED) + [M.UN
 cats = sorted(c for c in df_all["category"].unique() if c != M.UNMATCHED) + [M.UNMATCHED]
 lsrc = sorted(df_all["list_source"].unique())
 
-st.markdown("<h1 style='text-align:center;font-size:2.7rem;font-weight:800;margin:0;padding:0'>🤖 AI Marketing Decision Maker</h1>"
-            "<p class='subtitle'>Direct-mail campaigns · what to scale · what to pause · where to test</p>", unsafe_allow_html=True)
+st.markdown("<div class='hero'><div class='badge'>Direct-mail analytics · AI</div><h1>🤖 AI Marketing Decision Maker</h1>"
+            "<div class='sub'>What to scale · what to pause · where to gather more evidence</div></div>", unsafe_allow_html=True)
 
 fb = st.columns(7)
 with fb[0].popover(lab("📅 Months", "f_months", len(months)), width="stretch"):
@@ -178,11 +210,24 @@ with left:
         st.info(n, icon="ℹ️")
     tot = M.summarize(df_f).iloc[0]
     allt = M.summarize(df_all).iloc[0]
+    mo_all = M.summarize(df_f, "month")
+
+    def delta(col, fmt, good_up=True):
+        if len(mo_all) < 2:
+            return "<span class='flat'>single month</span>"
+        a_, b_ = mo_all.iloc[-2], mo_all.iloc[-1]
+        dv = b_[col] - a_[col]
+        cls = "flat" if dv == 0 else ("up" if (dv > 0) == good_up else "down")
+        return f"<span class='{cls}'>{'▲' if dv > 0 else '▼'} {fmt(dv)}</span> <span class='flat'>{b_.month} vs {a_.month}</span>"
+
+    tiles = [("Volume mailed", M.fmt_int(tot.mailed), delta("mailed", lambda v: f"{v:+,.0f}"), "#1d5fd1"),
+             ("Actual Net P/L", f"{tot.net_pl:,.0f}", delta("net_pl", lambda v: f"{v:+,.0f}"), "#0f766e"),
+             ("Net P/L per 1,000 mailed", M.fmt_rate(tot.pl_per_1k), delta("pl_per_1k", lambda v: f"{v:+,.1f}"), "#7c3aed"),
+             ("Net orders per 1,000", f"{tot.orders_per_1k:,.2f}", delta("orders_per_1k", lambda v: f"{v:+,.2f}"), "#ea580c")]
     k = st.columns(4)
-    k[0].metric("Volume mailed", M.fmt_int(tot.mailed), help="Σ mailed")
-    k[1].metric("Actual Net P/L", f"{tot.net_pl:,.0f}", help="Σ net_pl (reported actual, source units)")
-    k[2].metric("Net P/L per 1,000 mailed", M.fmt_rate(tot.pl_per_1k), help="1,000 × Σ net_pl ÷ Σ mailed")
-    k[3].metric("Net orders per 1,000", f"{tot.orders_per_1k:,.2f}", help="1,000 × Σ net_orders ÷ Σ mailed")
+    for col_, (l_, v_, d_, c_) in zip(k, tiles):
+        col_.markdown(f"<div class='kpi' style='--c:{c_}'><div class='l'>{l_}</div><div class='v'>{v_}</div><div class='d'>{d_}</div></div>",
+                      unsafe_allow_html=True)
     st.caption(f"Unfiltered total — all rows incl. {(~df_all.catalog_match).sum()} without catalog match and "
                f"{(df_all.segment == M.UNNAMED).sum()} without segment label: {allt.mailed:,.0f} mailed · Net P/L {allt.net_pl:,.0f} · "
                f"{allt.pl_per_1k:+,.1f} per 1,000. Selection = {tot.mailed / allt.mailed:.0%} of all mailed.")
@@ -192,8 +237,8 @@ with left:
 
     def card(col, cls, tag, items, kind):
         if not items:
-            col.markdown(f"<div class='card {cls}'><div class='tag'>{tag}</div><div class='seg'>No segment meets the rule</div>"
-                         f"<div class='sub'>under the current filters (threshold {th:,}).</div></div>", unsafe_allow_html=True)
+            col.markdown(f"<div class='act' style='--c:#64748b;--bg:#f1f5f9'><span class='pill'>{tag}</span><div class='seg'>No segment meets the rule</div>"
+                         f"<div class='txt'>under the current filters (threshold {th:,}).</div></div>", unsafe_allow_html=True)
             return
         x = items[0]
         if kind == "scale":
@@ -205,30 +250,29 @@ with left:
         else:
             extra = f"Mail a controlled cell to reach {th:,} before deciding." if x["mailed"] < th else "Hold volume, re-read next month."
             why = x["reason"]
+        c_, bg_ = {"scale": ("#15803d", "#dcfce7"), "pause": ("#b91c1c", "#fee2e2")}.get(kind, ("#a16207", "#fef3c7"))
         col.markdown(
-            f"<div class='card {cls}'><div class='tag'>{tag}</div><div class='seg'>{x['segment']}</div>"
-            f"<span class='num'>{x['pl_per_1k']:+,.0f}</span> <span class='sub'>per 1,000 on</span> "
-            f"<span class='num'>{x['mailed']:,}</span> <span class='sub'>mailed</span>"
-            f"<div class='sub'>Net P/L {x['net_pl']:+,.0f} · {why}</div>"
-            f"<div class='sub' style='margin-top:6px'>{extra}</div></div>", unsafe_allow_html=True)
+            f"<div class='act' style='--c:{c_};--bg:{bg_}'><span class='pill'>{tag}</span><div class='seg'>{x['segment']}</div>"
+            f"<div class='stats'><div><div class='n'>{x['pl_per_1k']:+,.0f}</div><div class='u'>Net P/L per 1,000</div></div>"
+            f"<div><div class='n k'>{x['mailed']:,}</div><div class='u'>mailed</div></div></div>"
+            f"<div class='txt'>Net P/L <b>{x['net_pl']:+,.0f}</b> · {why}<br>{extra}</div></div>", unsafe_allow_html=True)
 
     a = st.columns(3)
-    card(a[0], "scale", "Action 1 · Scale", acts["scale"], "scale")
-    card(a[1], "pause", "Action 2 · Pause", acts["pause"], "pause")
-    card(a[2], "evid", "Gather more evidence", acts["evidence"], "evidence")
-    st.write("")
+    card(a[0], "scale", "ACTION 1 · SCALE", acts["scale"], "scale")
+    card(a[1], "pause", "ACTION 2 · PAUSE", acts["pause"], "pause")
+    card(a[2], "evid", "GATHER EVIDENCE", acts["evidence"], "evidence")
 
     c1, c2 = st.columns(2)
     mo = M.summarize(df_f, "month")
     fig = go.Figure()
-    fig.add_bar(x=mo["month"], y=mo["mailed"], name="Mailed", marker_color="#c8d9f0",
+    fig.add_bar(x=mo["month"], y=mo["mailed"], name="Mailed", marker_color="#dbe7fb",
                 text=[f"{v / 1000:,.0f}k" for v in mo["mailed"]], textposition="inside")
     fig.add_scatter(x=mo["month"], y=mo["pl_per_1k"], name="Net P/L per 1,000", yaxis="y2", mode="lines+markers+text",
                     line=dict(color=BLUE, width=4), marker=dict(size=10), text=[f"{v:+,.0f}" for v in mo["pl_per_1k"]],
                     textposition="top center", textfont=dict(size=15, color=BLUE))
     fig.update_layout(xaxis=dict(type="category"), yaxis=dict(title="Mailed", showgrid=False),
                       yaxis2=dict(title="Net P/L per 1,000", overlaying="y", side="right"), legend=dict(orientation="h", y=-0.18))
-    c1.plotly_chart(style(fig, 400, "Volume vs Net P/L per 1,000 by month"), width="stretch")
+    c1.container(key="c_month").plotly_chart(style(fig, 300, "Volume vs Net P/L per 1,000 by month"), width="stretch")
 
     ls = M.summarize(df_f, "list_source").sort_values("pl_per_1k")
     f3 = go.Figure(go.Bar(y=[f"{a_} · {m_ / 1000:,.0f}k mailed" for a_, m_ in zip(ls["list_source"], ls["mailed"])], x=ls["pl_per_1k"], orientation="h",
@@ -237,9 +281,11 @@ with left:
                           textposition="outside", cliponaxis=False, textfont=dict(size=14)))
     lo_, hi_ = float(min(ls["pl_per_1k"].min(), 0)), float(max(ls["pl_per_1k"].max(), 0))
     f3.update_layout(xaxis=dict(range=[lo_ * 1.3 - 60, hi_ * 1.3 + 60], zeroline=True, zerolinecolor="#57606a"))
-    c2.plotly_chart(style(f3, 400, "List source — Net P/L per 1,000 (rate · volume)"), width="stretch")
+    c2.container(key="c_ls").plotly_chart(style(f3, 300, "List source — Net P/L per 1,000 (rate · volume)"), width="stretch")
 
-    t1, t2, t3, t4, t5 = st.tabs(["🎯 Segments", "↔️ Month vs month", "📞 Order channels", "🔁 What changed", "🧪 Data checks"])
+    st.write("")
+    tabs_box = st.container(key="tabs")
+    t1, t2, t3, t4, t5 = tabs_box.tabs(["🎯 Segments", "↔️ Month vs month", "📞 Order channels", "🔁 What changed", "🧪 Data checks"])
     with t1:
         dec, _ = M.decisions(df_f, int(th))
         plot = dec[dec["mailed"] >= max(int(th) // 10, 500)].copy()
@@ -342,14 +388,19 @@ with right:
         if bot and st.session_state.synced != json.dumps(applied, sort_keys=True):
             bot.set_filters(applied)  # dashboard filters become the assistant's starting context
             st.session_state.synced = json.dumps(applied, sort_keys=True)
-        st.markdown("### 🤖 AI assistant")
+        st.markdown("<div class='ahead'><div class='t'>🤖 AI assistant</div>"
+                    "<div class='s'>Campaign report + chat on the same metrics · tools are read-only</div></div>", unsafe_allow_html=True)
         rep = M.campaign_report(df_f, int(th))
-        with st.container(height=390, border=False):
-            st.markdown(f"**Campaign report · {rep['period']}**")
-            st.markdown("**What happened**\n" + "\n".join(f"- {x}" for x in rep["happened"]))
-            st.markdown("**For the next campaign**\n" + "\n".join(f"{i}. {x}" for i, x in enumerate(rep["next"], 1)))
-            if rep["check"]:
-                st.markdown("**Still to check**\n" + "\n".join(f"- {x}" for x in rep["check"]))
+
+        def h(x):
+            return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", x)
+
+        with st.container(height=360, border=False):
+            st.markdown(f"<div style='font-weight:700;color:#0f172a;margin:2px 0 8px'>Campaign report · {rep['period']}</div>"
+                        "<div class='rsec r1'><h5>What happened</h5><ul>" + "".join(f"<li>{h(x)}</li>" for x in rep["happened"]) + "</ul></div>"
+                        "<div class='rsec r2'><h5>For the next campaign</h5><ol>" + "".join(f"<li>{h(x)}</li>" for x in rep["next"]) + "</ol></div>"
+                        + ("<div class='rsec r3'><h5>Still to check</h5><ul>" + "".join(f"<li>{h(x)}</li>" for x in rep["check"]) + "</ul></div>"
+                           if rep["check"] else ""), unsafe_allow_html=True)
         st.divider()
         if bot is None:
             st.error("Assistant not available: " + st.session_state.get("assistant_error", "set ANTHROPIC_API_KEY (or gateway) in .env"))
@@ -364,7 +415,7 @@ with right:
         for i, (lbl, q) in enumerate(examples.items()):
             if ex[i].button(lbl, key=f"ex{i}", width="stretch", help=q):
                 clicked = q
-        with st.container(height=520, border=False):
+        with st.container(height=440, border=False):
             if not st.session_state.chat:
                 st.caption("Ask anything about mailings, Net P/L, segments, list sources, orders and channels. "
                            "Filters from the bar above are used as the starting context and carried into follow-ups.")
