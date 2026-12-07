@@ -49,7 +49,7 @@ class Assistant:
         self.store = store
         self.toolbox = ToolBox(store)
         self.client = anthropic.Anthropic()
-        self.model = model or os.getenv("CLAUDE_MODEL", "claude-opus-5-5")
+        self.model = model or os.getenv("CLAUDE_MODEL", "claude-sonnet-5-5")
         self.messages: list = []
         self.context: dict = {"filters": {}}
 
@@ -65,9 +65,9 @@ class Assistant:
     def reset(self):
         self.messages, self.context = [], {"filters": {}}
 
-    def ask(self, text: str, max_steps: int = 8) -> dict:
+    def ask(self, text: str, max_steps: int = 8, trace: list | None = None) -> dict:
         self.messages.append({"role": "user", "content": text})
-        trace = []
+        trace = [] if trace is None else trace
         used = 0
         for _ in range(max_steps):
             resp = self.client.messages.create(model=self.model, max_tokens=2000, system=self.system(),

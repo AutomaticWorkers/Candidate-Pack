@@ -113,17 +113,32 @@ function Message({ m }) {
   );
 }
 
-const Thinking = () => (
-  <div className="flex items-center gap-2 text-[12.5px] text-mute">
-    <span className="flex gap-1">{[0, 1, 2].map((i) => <span key={i} className="dot-blink w-1.5 h-1.5 rounded-full bg-mute" style={{ animationDelay: `${i * 0.18}s` }} />)}</span>
-    Querying the metric layer
-  </div>
-);
+function Thinking({ steps, started }) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 500); return () => clearInterval(t); }, []);
+  return (
+    <div className="space-y-1.5">
+      {steps.map((t, i) => (
+        <div key={i} className="flex items-center gap-2 rounded-xl border border-line px-3 py-1.5 text-[12px]">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#0aac23] shrink-0" />
+          <span className="font-mono text-[11.5px] text-ink shrink-0">{t.tool}</span>
+          <span className="text-mute truncate">{describe(t.input)}</span>
+        </div>
+      ))}
+      <div className="flex items-center gap-2 text-[12.5px] text-mute">
+        <span className="flex gap-1">{[0, 1, 2].map((i) => <span key={i} className="dot-blink w-1.5 h-1.5 rounded-full bg-mute" style={{ animationDelay: `${i * 0.18}s` }} />)}</span>
+        {steps.length ? "Reading the results" : "Choosing the data to query"}
+        <span className="text-faint tnum ml-auto">{Math.max(0, Math.round((now - started) / 1000))}s</span>
+      </div>
+    </div>
+  );
+}
 
 export default function Assistant({ report, period, messages, setMessages, filters, onData, ask }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [usage, setUsage] = useState(null);
+  const [live, setLive] = useState(null);
   const loadUsage = () => api.usage().then(setUsage).catch(() => {});
   useEffect(() => { loadUsage(); }, []);
   const end = useRef(null);
@@ -131,7 +146,7 @@ export default function Assistant({ report, period, messages, setMessages, filte
 
   useEffect(() => {
     if (messages.length || busy) end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [messages, busy]);
+  }, [messages, busy, live?.steps?.length]);
   useEffect(() => {
     if (!ta.current) return;
     ta.current.style.height = "auto";
@@ -145,13 +160,25 @@ export default function Assistant({ report, period, messages, setMessages, filte
     setMessages((m) => [...m, { role: "user", content: question }]);
     setBusy(true);
     try {
-      const r = await api.chat({ message: question, filters });
+      const { job } = await api.chat({ message: question, filters });
+      const t0 = Date.now();
+      setLive({ steps: [], started: t0 });
+      let r;
+      for (;;) {
+        await new Promise((ok) => setTimeout(ok, 1000));
+        r = await api.job(job);
+        setLive({ steps: r.trace || [], started: t0 });
+        if (r.status !== "running") break;
+        if (Date.now() - t0 > 300000) throw new Error("The model is taking too long — please ask again.");
+      }
+      if (r.status === "error") throw new Error(r.error);
       setMessages((m) => [...m, { role: "assistant", content: r.answer, trace: r.trace }]);
       if (r.trace?.some((t) => t.tool === "reload_data")) onData?.();
     } catch (e) {
       setMessages((m) => [...m, { role: "note", content: e.message }]);
     } finally {
       setBusy(false);
+      setLive(null);
       loadUsage();
     }
   };
@@ -168,7 +195,7 @@ export default function Assistant({ report, period, messages, setMessages, filte
         <Report report={report} period={period} />
         {messages.length > 0 && <div className="border-t border-line" />}
         {messages.map((m, i) => <Message key={i} m={m} />)}
-        {busy && <Thinking />}
+        {busy && <Thinking steps={live?.steps || []} started={live?.started || Date.now()} />}
         <div ref={end} />
       </div>
       <div className="shrink-0 border-t border-line px-4 pt-3 pb-4">
@@ -189,14 +216,22 @@ export default function Assistant({ report, period, messages, setMessages, filte
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
           </button>
         </form>
-        {usage && (usage.balance != null || usage.questions_left != null) && (
-          <div className="flex items-center justify-center gap-2 mt-2 text-[11.5px] text-faint tnum">
-            {usage.balance != null && <span title={`${num(usage.balance)} tokens left on the model key`}>
-              <span className="text-mute">{short(usage.balance, 1)}</span> tokens left</span>}
-            {usage.session_tokens > 0 && <><span>·</span><span>this chat {short(usage.session_tokens, 1)}</span></>}
-            {usage.questions_left != null && <><span>·</span><span>{usage.questions_left} questions left today</span></>}
-          </div>
-        )}
+        {usage?.balance != null && usage?.budget ? (() => {
+          const pct = Math.max(0, Math.min(100, Math.round((usage.balance / usage.budget) * 100)));
+          const color = pct > 50 ? "#0aac23" : pct > 20 ? "#f2a600" : "#dc3c3d";
+          const tip = `${num(usage.balance)} of ${num(usage.budget)} tokens left` +
+            (usage.session_tokens ? ` · this chat used ${num(usage.session_tokens)}` : "") +
+            (usage.questions_left != null ? ` · ${usage.questions_left} questions left today` : "");
+          return (
+            <div className="mt-3 flex items-center gap-3" title={tip}>
+              <span className="eyebrow !text-[10.5px]">AI budget</span>
+              <div className="flex-1 h-2 rounded-full bg-[#ececf0] overflow-hidden">
+                <div className="h-full rounded-full transition-[width] duration-700" style={{ width: `${pct}%`, background: color }} />
+              </div>
+              <span className="text-[12px] font-semibold tnum text-ink w-9 text-right">{pct}%</span>
+            </div>
+          );
+        })() : null}
       </div>
     </aside>
   );

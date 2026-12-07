@@ -10,6 +10,8 @@ import math
 import os
 import shutil
 import threading
+import time
+import uuid
 import webbrowser
 from collections import OrderedDict
 from datetime import datetime
@@ -219,16 +221,40 @@ def api_chat(body: dict = Body(...), x_session: str | None = Header(None)):
     if s["synced"] != key:  # dashboard filters become the starting context, then carry forward
         bot.set_filters(body.get("filters"))
         s["synced"] = key
-    try:
-        res = bot.ask(msg)
-    except Exception as e:
-        return J({"error": f"Model call failed: {e}"}, 502)
-    s["tokens"] = s.get("tokens", 0) + int(res.get("tokens") or 0)
-    _BAL["t"] = 0.0  # refresh the balance after a model call
-    for t in res["trace"]:
-        if t["tool"] == "reload_data" and "error" not in t["output"]:
-            s["diff"] = t["output"]
-    return J({**res, "version": s["store"].current.meta["version"]})
+    # run as a background job: the browser polls /api/chat/{id}, so no request waits on a slow model call
+    job = {"id": uuid.uuid4().hex, "status": "running", "trace": [], "answer": None, "error": None, "started": time.time()}
+    with LOCK:
+        JOBS[job["id"]] = job
+        while len(JOBS) > 300:
+            JOBS.popitem(last=False)
+
+    def run():
+        try:
+            res = bot.ask(msg, trace=job["trace"])
+            s["tokens"] = s.get("tokens", 0) + int(res.get("tokens") or 0)
+            for t in res["trace"]:
+                if t["tool"] == "reload_data" and "error" not in t["output"]:
+                    s["diff"] = t["output"]
+            job.update(answer=res["answer"], version=s["store"].current.meta["version"], status="done")
+        except Exception as e:  # network / gateway / model errors go back to the chat
+            job.update(error=f"Model call failed: {e}", status="error")
+        finally:
+            _BAL["t"] = 0.0  # refresh the balance after model calls
+
+    threading.Thread(target=run, daemon=True).start()
+    return J({"job": job["id"]})
+
+
+JOBS: "OrderedDict[str, dict]" = OrderedDict()
+
+
+@app.get("/api/chat/{job_id}")
+def api_job(job_id: str):
+    j = JOBS.get(job_id)
+    if j is None:
+        return J({"error": "unknown job"}, 404)
+    return J({"status": j["status"], "trace": list(j["trace"]), "answer": j["answer"], "error": j["error"],
+              "version": j.get("version"), "elapsed": round(time.time() - j["started"], 1)})
 
 
 _BAL = {"t": 0.0, "v": None}
@@ -268,7 +294,8 @@ def questions_left():
 @app.get("/api/usage")
 def api_usage(x_session: str | None = Header(None)):
     s = session(x_session)
-    return J({"balance": token_balance(), "session_tokens": s.get("tokens", 0), "questions_left": questions_left()})
+    budget = int(os.getenv("TOKEN_BUDGET", "0") or 0) or None
+    return J({"balance": token_balance(), "budget": budget, "session_tokens": s.get("tokens", 0), "questions_left": questions_left()})
 
 
 @app.post("/api/chat/reset")

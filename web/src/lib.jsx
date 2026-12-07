@@ -37,6 +37,7 @@ export const api = {
   chat: (b) => req("chat", { method: "POST", json: b }),
   reset: () => req("chat/reset", { method: "POST", json: {} }),
   usage: () => req("usage"),
+  job: (id) => req(`chat/${id}`),
   reload: (folder) => req("reload", { method: "POST", json: { folder } }),
   upload: (files) => {
     const fd = new FormData();
