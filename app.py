@@ -23,9 +23,10 @@ HERE = Path(__file__).resolve().parent
 load_env()
 st.set_page_config(page_title="AI Marketing Decision Maker", page_icon="📬", layout="wide", initial_sidebar_state="collapsed")
 
-ZONE_COLORS = {"Scale": "#1a7f37", "Keep": "#8c959f", "Gather evidence": "#d4a72c", "Pause": "#cf222e"}
-CH_COLORS = {"Mail": "#0969da", "Phone": "#8250df", "Web": "#1f883d", "Unknown": "#afb8c1"}
-BLUE = "#1d5fd1"
+ZONE_COLORS = {"Scale": "#0aac23", "Keep": "#b4b4b4", "Gather evidence": "#fbb315", "Pause": "#dc3c3d"}
+CH_COLORS = {"Mail": "#257de0", "Phone": "#f47230", "Web": "#00b894", "Unknown": "#b4b4b4"}
+BLUE = "#257de0"
+POS, NEG = "#257de0", "#dc3c3d"
 FONT = dict(size=15)
 
 st.markdown("""
@@ -36,7 +37,7 @@ html, body, .stApp, .stMarkdown, button, input, textarea, [data-testid="stMetric
 header[data-testid="stHeader"], #MainMenu, footer, [data-testid="stToolbar"], [data-testid="stDecoration"]{display:none !important}
 [data-testid="stSidebar"], [data-testid="stSidebarCollapsedControl"]{display:none}
 .block-container{padding-top:.7rem;padding-bottom:1rem;max-width:1720px}
-.hero{background:linear-gradient(115deg,#0a1b33 0%,#12345f 55%,#1d5fd1 100%);border-radius:18px;padding:14px 24px 12px;text-align:center;
+.hero{background:linear-gradient(115deg,#0a1b33 0%,#12345f 55%,#1d5fd1 100%);border-radius:16px;padding:16px 24px;text-align:center;
       box-shadow:0 8px 22px rgba(13,38,76,.2);margin-bottom:10px;position:relative;overflow:hidden}
 .hero:after{content:"";position:absolute;right:-80px;top:-80px;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.06)}
 .hero h1{color:#fff !important;font-size:2rem !important;font-weight:800 !important;letter-spacing:-.03em;margin:0 !important;padding:0 !important}
@@ -49,16 +50,16 @@ div[data-testid="stPopover"] button:hover{border-color:#1d5fd1;color:#1d5fd1}
 .ctx{text-align:center;margin:4px 0 8px 0}
 .chip{display:inline-block;background:#fff;border:1px solid #e3e8f0;border-radius:999px;padding:3px 12px;margin:0 4px 4px 0;font-size:.88rem;color:#374151}
 .kpi{background:#fff;border:1px solid #e6ebf2;border-radius:14px;padding:10px 14px;box-shadow:0 2px 6px rgba(16,24,40,.05);border-top:4px solid var(--c)}
-.kpi .l{color:#6b7280;font-size:.82rem;font-weight:600}
-.kpi .v{color:#0f172a;font-size:1.65rem;font-weight:800;letter-spacing:-.02em;margin:2px 0 0}
-.kpi .d{font-size:.8rem;font-weight:600}
+.kpi .l{color:#666;font-size:.95rem;font-weight:600}
+.kpi .v{color:#191919;font-size:2.35rem;font-weight:800;letter-spacing:-.02em;margin:2px 0 0}
+.kpi .d{font-size:.88rem;font-weight:600}
 .up{color:#15803d}.down{color:#b91c1c}.flat{color:#6b7280}
 .act{background:#fff;border:1px solid #e6ebf2;border-radius:14px;padding:11px 14px 10px;box-shadow:0 2px 8px rgba(16,24,40,.06);
      border-top:5px solid var(--c);min-height:0}
 .act .pill{display:inline-block;background:var(--bg);color:var(--c);font-weight:800;font-size:.78rem;letter-spacing:.07em;border-radius:999px;padding:3px 11px}
 .act .seg{font-size:1.05rem;font-weight:800;color:#0f172a;margin:5px 0 6px;line-height:1.2}
 .act .stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#f8fafc;border-radius:10px;padding:6px 10px}
-.act .n{font-size:1.3rem;font-weight:800;color:var(--c);letter-spacing:-.02em}
+.act .n{font-size:1.5rem;font-weight:800;color:#191919;letter-spacing:-.02em}
 .act .n.k{color:#0f172a}
 .act .u{font-size:.78rem;color:#6b7280;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
 .act .txt{color:#4b5563;font-size:.82rem;line-height:1.35;margin-top:6px}
@@ -77,6 +78,9 @@ div[data-testid="stPopover"] button:hover{border-color:#1d5fd1;color:#1d5fd1}
 .rsec ul, .rsec ol{margin:0;padding-left:1.1rem}.rsec li{margin:2px 0}
 .r1{background:#eef4ff}.r1 h5{color:#1d4ed8}.r2{background:#ecfdf3}.r2 h5{color:#15803d}.r3{background:#fff8e6}.r3 h5{color:#a16207}
 div[data-testid="stChatMessage"]{background:#f8fafc;border-radius:14px}
+.st-key-fbar{background:#fff;border:1px solid #e6ebf2;border-radius:14px;padding:8px 12px 2px;box-shadow:0 2px 6px rgba(16,24,40,.05)}
+div[data-testid="stButtonGroup"] button{border-radius:999px !important;font-weight:600}
+div[data-testid="stButtonGroup"] button[aria-checked="true"], div[data-testid="stButtonGroup"] button[kind*="Active"]{background:#257de0 !important;color:#fff !important;border-color:#257de0 !important}
 </style>""", unsafe_allow_html=True)
 
 # ----------------------------------------------------------------------------- state
@@ -149,26 +153,37 @@ brands = sorted(b for b in df_all["brand"].unique() if b != M.UNMATCHED) + [M.UN
 cats = sorted(c for c in df_all["category"].unique() if c != M.UNMATCHED) + [M.UNMATCHED]
 lsrc = sorted(df_all["list_source"].unique())
 
-st.markdown("<div class='hero'><div class='badge'>Direct-mail analytics · AI</div><h1>🤖 AI Marketing Decision Maker</h1>"
-            "<div class='sub'>What to scale · what to pause · where to gather more evidence</div></div>", unsafe_allow_html=True)
+st.markdown("<div class='hero'><h1>🤖 AI Marketing Decision Maker</h1></div>", unsafe_allow_html=True)
 
-fb = st.columns(7)
-with fb[0].popover(lab("📅 Months", "f_months", len(months)), width="stretch"):
-    sel_months = st.multiselect("Months of mail_date", months, default=months, key="f_months")
-with fb[1].popover(lab("🏷️ Brand", "f_brand"), width="stretch"):
-    sel_brand = st.multiselect("Catalog brand", brands, key="f_brand")
-with fb[2].popover(lab("📦 Category", "f_cat"), width="stretch"):
-    sel_cat = st.multiselect("Catalog category", cats, key="f_cat")
-with fb[3].popover(lab("📮 List source", "f_ls"), width="stretch"):
-    sel_ls = st.multiselect("List source ('External' = exactly External)", lsrc, key="f_ls")
-with fb[4].popover(f"↔️ {st.session_state.get('f_ma', months[-2] if len(months) > 1 else months[0])} vs "
-                   f"{st.session_state.get('f_mb', months[-1])}", width="stretch"):
-    ma = st.selectbox("Month A", months, index=max(len(months) - 2, 0), key="f_ma")
-    mb = st.selectbox("Month B", months, index=len(months) - 1, key="f_mb")
-with fb[5].popover(f"⚖️ Min {st.session_state.get('f_th', M.THRESHOLD) / 1000:,.0f}k mailed", width="stretch"):
-    th = st.number_input("Segment ranking threshold (mailed, after filters)", 1_000, 200_000, M.THRESHOLD, step=1_000, key="f_th")
+MON = {m: pd.Timestamp(m + "-01").strftime("%b") for m in months}
+
+
+def val(key, all_label):
+    v = st.session_state.get(key) or []
+    return all_label if not v else (v[0] if len(v) == 1 else f"{v[0]} +{len(v) - 1}")
+
+
+with st.container(key="fbar"):
+    fb = st.columns([2.5, 2.9, 1.1, 1.1, 1, 0.9, 0.9], vertical_alignment="center")
+    sel_months = fb[0].pills("Months", months, selection_mode="multi", format_func=lambda m: MON[m],
+                             key="f_months", label_visibility="collapsed") or []
+    sel_ls = fb[1].pills("List source", lsrc, selection_mode="multi", key="f_ls", label_visibility="collapsed") or []
+    with fb[2].popover(val("f_brand", "All brands"), width="stretch"):
+        sel_brand = st.pills("Brand", brands, selection_mode="multi", key="f_brand") or []
+    with fb[3].popover(val("f_cat", "All categories"), width="stretch"):
+        sel_cat = st.pills("Category", cats, selection_mode="multi", key="f_cat") or []
+    da, db = (months[-2] if len(months) > 1 else months[0]), months[-1]
+    ma = st.session_state.get("f_ma") or da
+    mb = st.session_state.get("f_mb") or db
+    with fb[4].popover(f"{MON[ma]} vs {MON[mb]}", width="stretch"):
+        ma = st.segmented_control("Month A", months, default=da, format_func=lambda m: MON[m], key="f_ma") or da
+        mb = st.segmented_control("Month B", months, default=db, format_func=lambda m: MON[m], key="f_mb") or db
+    th_now = st.session_state.get("f_th") or M.THRESHOLD
+    with fb[5].popover(f"≥ {th_now / 1000:,.0f}k mailed", width="stretch"):
+        th = st.segmented_control("Ranking threshold", [5_000, 10_000, 20_000, 50_000], default=M.THRESHOLD,
+                                  format_func=lambda v: f"{v / 1000:,.0f}k", key="f_th") or M.THRESHOLD
 store.threshold = int(th)
-with fb[6].popover(f"🔄 Data {store.current.meta['version']}", width="stretch"):
+with fb[6].popover(f"Data {store.current.meta['version']}", width="stretch"):
     meta = store.current.meta
     st.caption(f"Loaded {meta['loaded_at']} · {meta['rows']:,} rows")
     for k, v in meta["files"].items():
@@ -196,11 +211,14 @@ with fb[6].popover(f"🔄 Data {store.current.meta['version']}", width="stretch"
                                                                     "Ask: *What changed, what deserves attention and what should we do first?*"})
         st.rerun()
 
-filters = {"months": sel_months if len(sel_months) != len(months) else [], "brand": sel_brand, "category": sel_cat, "list_source": sel_ls}
+filters = {"months": sel_months, "brand": sel_brand, "category": sel_cat, "list_source": sel_ls}
 df_f, applied, notes = M.apply_filters(df_all, filters)
 df_nm, _, _ = M.apply_filters(df_all, {k: v for k, v in applied.items() if k != "months"})
+allt = M.summarize(df_all).iloc[0]
 st.markdown(f"<div class='ctx'><span class='chip'><b>Period</b>: {M.period_of(df_f)}</span>{chips(applied)}"
-            f"<span class='chip'>ranking ≥ {th:,} mailed</span></div>", unsafe_allow_html=True)
+            f"<span class='chip'>ranking ≥ {th:,} mailed</span>"
+            f"<span class='chip'><b>Unfiltered</b>: {allt.mailed:,.0f} mailed · {allt.net_pl:,.0f} Net P/L · all rows</span></div>",
+            unsafe_allow_html=True)
 
 left, right = st.columns([1.75, 1], gap="large")
 
@@ -228,9 +246,6 @@ with left:
     for col_, (l_, v_, d_, c_) in zip(k, tiles):
         col_.markdown(f"<div class='kpi' style='--c:{c_}'><div class='l'>{l_}</div><div class='v'>{v_}</div><div class='d'>{d_}</div></div>",
                       unsafe_allow_html=True)
-    st.caption(f"Unfiltered total — all rows incl. {(~df_all.catalog_match).sum()} without catalog match and "
-               f"{(df_all.segment == M.UNNAMED).sum()} without segment label: {allt.mailed:,.0f} mailed · Net P/L {allt.net_pl:,.0f} · "
-               f"{allt.pl_per_1k:+,.1f} per 1,000. Selection = {tot.mailed / allt.mailed:.0%} of all mailed.")
 
     acts = M.recommend_actions(df_f, int(th))
     bench = acts["benchmark_pl_per_1k"]
@@ -264,24 +279,23 @@ with left:
 
     c1, c2 = st.columns(2)
     mo = M.summarize(df_f, "month")
-    fig = go.Figure()
-    fig.add_bar(x=mo["month"], y=mo["mailed"], name="Mailed", marker_color="#dbe7fb",
-                text=[f"{v / 1000:,.0f}k" for v in mo["mailed"]], textposition="inside")
-    fig.add_scatter(x=mo["month"], y=mo["pl_per_1k"], name="Net P/L per 1,000", yaxis="y2", mode="lines+markers+text",
-                    line=dict(color=BLUE, width=4), marker=dict(size=10), text=[f"{v:+,.0f}" for v in mo["pl_per_1k"]],
-                    textposition="top center", textfont=dict(size=15, color=BLUE))
-    fig.update_layout(xaxis=dict(type="category"), yaxis=dict(title="Mailed", showgrid=False),
-                      yaxis2=dict(title="Net P/L per 1,000", overlaying="y", side="right"), legend=dict(orientation="h", y=-0.18))
-    c1.container(key="c_month").plotly_chart(style(fig, 300, "Volume vs Net P/L per 1,000 by month"), width="stretch")
+    fig = go.Figure(go.Bar(
+        x=[MON[m] for m in mo["month"]], y=mo["pl_per_1k"], marker=dict(color=[POS if v >= 0 else NEG for v in mo["pl_per_1k"]], cornerradius=4),
+        text=[f"{v:+,.0f}" for v in mo["pl_per_1k"]], textposition="outside", cliponaxis=False, textfont=dict(color="#191919", size=15),
+        customdata=mo[["mailed", "net_pl"]], width=0.55,
+        hovertemplate="<b>%{x}</b><br>Net P/L per 1,000: %{y:+,.0f}<br>Mailed: %{customdata[0]:,}<br>Net P/L: %{customdata[1]:+,.0f}<extra></extra>"))
+    fig.update_layout(xaxis=dict(type="category"), yaxis=dict(title=None, zeroline=True, zerolinecolor="#999"), showlegend=False)
+    c1.container(key="c_month").plotly_chart(style(fig, 300, "Net P/L per 1,000 mailed · by month"), width="stretch")
 
     ls = M.summarize(df_f, "list_source").sort_values("pl_per_1k")
-    f3 = go.Figure(go.Bar(y=[f"{a_} · {m_ / 1000:,.0f}k mailed" for a_, m_ in zip(ls["list_source"], ls["mailed"])], x=ls["pl_per_1k"], orientation="h",
-                          marker_color=["#cf222e" if v < 0 else "#1a7f37" for v in ls["pl_per_1k"]],
+    f3 = go.Figure(go.Bar(y=[f"{a_} · {m_ / 1000:,.0f}k" for a_, m_ in zip(ls["list_source"], ls["mailed"])], x=ls["pl_per_1k"], orientation="h",
+                          marker=dict(color=[NEG if v < 0 else POS for v in ls["pl_per_1k"]], cornerradius=4), width=0.6,
+                          hovertemplate="%{y}<br>Net P/L per 1,000: %{x:+,.0f}<extra></extra>",
                           text=[f"{r:+,.0f}" for r in ls["pl_per_1k"]],
-                          textposition="outside", cliponaxis=False, textfont=dict(size=14)))
+                          textposition="outside", cliponaxis=False, textfont=dict(size=14, color="#191919")))
     lo_, hi_ = float(min(ls["pl_per_1k"].min(), 0)), float(max(ls["pl_per_1k"].max(), 0))
     f3.update_layout(xaxis=dict(range=[lo_ * 1.3 - 60, hi_ * 1.3 + 60], zeroline=True, zerolinecolor="#57606a"))
-    c2.container(key="c_ls").plotly_chart(style(f3, 300, "List source — Net P/L per 1,000 (rate · volume)"), width="stretch")
+    c2.container(key="c_ls").plotly_chart(style(f3, 300, "Net P/L per 1,000 · by list source (k = mailed)"), width="stretch")
 
     st.write("")
     tabs_box = st.container(key="tabs")
@@ -343,6 +357,7 @@ with left:
         long["orders_per_1k"] = 1000 * long["orders"] / long["mailed"]
         f4 = px.bar(long, x=by, y="orders_per_1k", color="channel", color_discrete_map=CH_COLORS,
                     category_orders={"channel": list(CH_COLORS)}, hover_data={"orders": ":,"})
+        f4.update_traces(marker_line_color="#fff", marker_line_width=2)
         f4.update_layout(xaxis=dict(type="category"), legend=dict(orientation="h", y=-0.2, title=None), yaxis_title="orders per 1,000 mailed")
         st.plotly_chart(style(f4, 400, "Orders per 1,000 mailed by channel"), width="stretch")
         st.dataframe(ch[[by, "mailed", "net_orders", "mail_share", "phone_share", "web_share", "unknown_share", "refund_rate", "pl_per_order"]],
@@ -352,9 +367,6 @@ with left:
                             for c in ["mail_share", "phone_share", "web_share", "unknown_share"]},
                          "refund_rate": st.column_config.NumberColumn("refund rate", format="percent"),
                          "pl_per_order": st.column_config.NumberColumn("P/L per order", format="%+.1f")})
-        gap = int((df_f["channel_gap"] != 0).sum())
-        if gap:
-            st.caption(f"⚠️ {gap} rows where the four channels don't add up to gross_orders (net {df_f['channel_gap'].sum():+,.0f} orders).")
     with t4:
         d = st.session_state.last_diff
         if not d:
@@ -388,8 +400,7 @@ with right:
         if bot and st.session_state.synced != json.dumps(applied, sort_keys=True):
             bot.set_filters(applied)  # dashboard filters become the assistant's starting context
             st.session_state.synced = json.dumps(applied, sort_keys=True)
-        st.markdown("<div class='ahead'><div class='t'>🤖 AI assistant</div>"
-                    "<div class='s'>Campaign report + chat on the same metrics · tools are read-only</div></div>", unsafe_allow_html=True)
+        st.markdown("<div class='ahead'><div class='t'>🤖 AI assistant</div></div>", unsafe_allow_html=True)
         rep = M.campaign_report(df_f, int(th))
 
         def h(x):
@@ -401,12 +412,8 @@ with right:
                         "<div class='rsec r2'><h5>For the next campaign</h5><ol>" + "".join(f"<li>{h(x)}</li>" for x in rep["next"]) + "</ol></div>"
                         + ("<div class='rsec r3'><h5>Still to check</h5><ul>" + "".join(f"<li>{h(x)}</li>" for x in rep["check"]) + "</ul></div>"
                            if rep["check"] else ""), unsafe_allow_html=True)
-        st.divider()
         if bot is None:
             st.error("Assistant not available: " + st.session_state.get("assistant_error", "set ANTHROPIC_API_KEY (or gateway) in .env"))
-        else:
-            st.caption(f"Model `{bot.model}` · context: {json.dumps(bot.context['filters']) if bot.context['filters'] else 'all data'} · "
-                       "every answer shows the tool call, parameters and returned data")
         examples = {"🎯 Scale / pause": "What should we scale and what should we pause in August?",
                     "📮 External": "Same filters, but only external lists: mailed volume, Net P/L per 1,000 and orders by channel.",
                     "🔁 What changed": "What changed after the data refresh, what deserves attention, and which action should we take first?"}
@@ -416,9 +423,6 @@ with right:
             if ex[i].button(lbl, key=f"ex{i}", width="stretch", help=q):
                 clicked = q
         with st.container(height=440, border=False):
-            if not st.session_state.chat:
-                st.caption("Ask anything about mailings, Net P/L, segments, list sources, orders and channels. "
-                           "Filters from the bar above are used as the starting context and carried into follow-ups.")
             for msg in st.session_state.chat:
                 if msg["role"] == "note":
                     st.info(msg["content"])
