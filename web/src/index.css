@@ -30,7 +30,9 @@ body { background: #eceef2; color: var(--color-ink); -webkit-font-smoothing: ant
 .lift:hover::after { transform: translateX(130%); }
 .lift:active { transform: translateY(0); }
 /* spotlight focus: hovering one card dims its neighbours */
-.focus-row:hover > .lift:not(:hover) { opacity: .6; }
+.dim-overlay { position: fixed; inset: 0; background: rgba(17, 20, 28, .20); opacity: 0; pointer-events: none; transition: opacity .25s ease; z-index: 40; }
+body:has(.lift:hover) .dim-overlay { opacity: 1; }
+.lift:hover { z-index: 50; }
 
 /* pointer on everything clickable; visible keyboard focus */
 button:not(:disabled), select, summary, [role="button"], a, .recharts-bar-rectangle, .recharts-scatter-symbol { cursor: pointer; }

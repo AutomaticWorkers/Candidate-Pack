@@ -62,6 +62,7 @@ export default function App() {
 
   return (
     <div className="h-screen flex flex-col overflow-hidden">
+      <div className="dim-overlay" />
       <header className="shrink-0 px-6 pt-4 pb-3 space-y-3">
         <h1 className="text-center text-[28px] leading-none font-medium tracking-[-0.025em]">AI Marketing Decision Maker</h1>
         <Filters meta={meta} f={f} setF={setF} th={th} setTh={setTh} onReloaded={onReloaded} onError={note} prefetch={prefetch} />

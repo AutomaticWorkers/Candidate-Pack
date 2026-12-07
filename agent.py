@@ -68,13 +68,18 @@ class Assistant:
     def ask(self, text: str, max_steps: int = 8) -> dict:
         self.messages.append({"role": "user", "content": text})
         trace = []
+        used = 0
         for _ in range(max_steps):
             resp = self.client.messages.create(model=self.model, max_tokens=2000, system=self.system(),
                                                tools=TOOLS, messages=self.messages)
+            u = getattr(resp, "usage", None)
+            if u is not None:
+                used += sum(int(getattr(u, k, 0) or 0) for k in
+                            ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
             self.messages.append({"role": "assistant", "content": resp.content})
             if resp.stop_reason != "tool_use":
                 answer = "".join(b.text for b in resp.content if b.type == "text")
-                return {"answer": answer, "trace": trace, "filters": dict(self.context["filters"])}
+                return {"answer": answer, "trace": trace, "filters": dict(self.context["filters"]), "tokens": used}
             results = []
             for b in resp.content:
                 if b.type != "tool_use":
@@ -87,4 +92,4 @@ class Assistant:
                 results.append({"type": "tool_result", "tool_use_id": b.id,
                                 "content": json.dumps(for_model(out), default=str, ensure_ascii=False)})
             self.messages.append({"role": "user", "content": results})
-        return {"answer": "Stopped: too many tool steps for one question.", "trace": trace, "filters": dict(self.context["filters"])}
+        return {"answer": "Stopped: too many tool steps for one question.", "trace": trace, "filters": dict(self.context["filters"]), "tokens": used}

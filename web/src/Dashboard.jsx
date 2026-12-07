@@ -72,10 +72,10 @@ function ActionCard({ kind, tag, color, x, th, onAsk }) {
          onClick={() => x && onAsk?.(QUESTION[kind](x.segment))} onKeyDown={(e) => e.key === "Enter" && x && onAsk?.(QUESTION[kind](x.segment))}
          className="card lift pl-5 pr-4 py-3">
       <span className="absolute left-0 top-0 bottom-0 w-[3px]" style={{ background: color }} />
-      <div className="text-[11px] font-semibold tracking-[0.08em] uppercase text-center" style={{ color }}>{tag}</div>
+      <div className="text-[11px] font-semibold tracking-[0.08em] uppercase" style={{ color }}>{tag}</div>
       {x ? (
         <>
-          <div className="text-[15px] font-medium truncate mt-0.5 text-center" title={x.segment}>{x.segment}</div>
+          <div className="text-[15px] font-medium truncate mt-0.5" title={x.segment}>{x.segment}</div>
           <div className="flex items-baseline justify-center gap-1.5 mt-1.5">
             <span className="text-[32px] leading-none font-medium tracking-[-0.03em] tnum" style={{ color }}>{signed(x.pl_per_1k)}</span>
             <span className="text-[12px] text-mute">per 1k</span>
@@ -83,9 +83,9 @@ function ActionCard({ kind, tag, color, x, th, onAsk }) {
             <span className="text-[19px] font-medium tnum">{short(x.mailed)}</span>
             <span className="text-[12px] text-mute">mailed</span>
           </div>
-          <div className="text-[12px] text-mute mt-1.5 truncate text-center" title={x.text}>{line}</div>
+          <div className="text-[12px] text-mute mt-1.5 truncate" title={x.text}>{line}</div>
         </>
-      ) : <div className="text-[13px] text-mute mt-2 text-center">No segment meets the rule</div>}
+      ) : <div className="text-[13px] text-mute mt-2">No segment meets the rule</div>}
     </div>
   );
 }
@@ -134,7 +134,7 @@ const Arrow = ({ side, onClick }) => (
 /* ------------------------------------------------------------------ slide 1: overview */
 const Pane = ({ title, children, footer }) => (
   <div className="min-h-0 flex flex-col">
-    <h3 className="text-[13px] text-mute whitespace-nowrap mb-1">{title}</h3>
+    <h3 className="text-center text-[13.5px] font-medium text-ink/75 tracking-[-0.005em] whitespace-nowrap mb-2">{title}</h3>
     <div className="flex-1 min-h-0">{children}</div>
     {footer}
   </div>

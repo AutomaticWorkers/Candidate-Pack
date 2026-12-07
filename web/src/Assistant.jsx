@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { api, num } from "./lib.jsx";
+import { api, num, short } from "./lib.jsx";
 import { Chevron } from "./ui.jsx";
 
 const SUGGESTIONS = [
@@ -123,6 +123,9 @@ const Thinking = () => (
 export default function Assistant({ report, period, messages, setMessages, filters, onData, ask }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [usage, setUsage] = useState(null);
+  const loadUsage = () => api.usage().then(setUsage).catch(() => {});
+  useEffect(() => { loadUsage(); }, []);
   const end = useRef(null);
   const ta = useRef(null);
 
@@ -149,10 +152,11 @@ export default function Assistant({ report, period, messages, setMessages, filte
       setMessages((m) => [...m, { role: "note", content: e.message }]);
     } finally {
       setBusy(false);
+      loadUsage();
     }
   };
   useEffect(() => { if (ask?.q) send(ask.q); }, [ask]); // eslint-disable-line react-hooks/exhaustive-deps
-  const reset = async () => { await api.reset().catch(() => {}); setMessages([]); };
+  const reset = async () => { await api.reset().catch(() => {}); setMessages([]); loadUsage(); };
 
   return (
     <aside className="card min-h-0 flex flex-col overflow-hidden">
@@ -185,6 +189,14 @@ export default function Assistant({ report, period, messages, setMessages, filte
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
           </button>
         </form>
+        {usage && (usage.balance != null || usage.questions_left != null) && (
+          <div className="flex items-center justify-center gap-2 mt-2 text-[11.5px] text-faint tnum">
+            {usage.balance != null && <span title={`${num(usage.balance)} tokens left on the model key`}>
+              <span className="text-mute">{short(usage.balance, 1)}</span> tokens left</span>}
+            {usage.session_tokens > 0 && <><span>·</span><span>this chat {short(usage.session_tokens, 1)}</span></>}
+            {usage.questions_left != null && <><span>·</span><span>{usage.questions_left} questions left today</span></>}
+          </div>
+        )}
       </div>
     </aside>
   );

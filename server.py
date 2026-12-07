@@ -223,10 +223,52 @@ def api_chat(body: dict = Body(...), x_session: str | None = Header(None)):
         res = bot.ask(msg)
     except Exception as e:
         return J({"error": f"Model call failed: {e}"}, 502)
+    s["tokens"] = s.get("tokens", 0) + int(res.get("tokens") or 0)
+    _BAL["t"] = 0.0  # refresh the balance after a model call
     for t in res["trace"]:
         if t["tool"] == "reload_data" and "error" not in t["output"]:
             s["diff"] = t["output"]
     return J({**res, "version": s["store"].current.meta["version"]})
+
+
+_BAL = {"t": 0.0, "v": None}
+
+
+def token_balance():
+    """Remaining tokens on the model gateway key, if the gateway exposes /v1/balance (cached 30 s)."""
+    import time
+    import urllib.request
+    base, tok = os.getenv("ANTHROPIC_BASE_URL"), os.getenv("ANTHROPIC_AUTH_TOKEN") or os.getenv("ANTHROPIC_API_KEY")
+    if not base or not tok:
+        return None
+    if time.time() - _BAL["t"] < 30:
+        return _BAL["v"]
+    try:
+        rq = urllib.request.Request(base.rstrip("/") + "/v1/balance", headers={"Authorization": f"Bearer {tok}", "x-api-key": tok,
+                                                                              "User-Agent": "candidate-pack/1.0"})
+        with urllib.request.urlopen(rq, timeout=8) as r:
+            _BAL["v"] = json.loads(r.read().decode()).get("token_balance")
+    except Exception:
+        _BAL["v"] = None
+    _BAL["t"] = time.time()
+    return _BAL["v"]
+
+
+def questions_left():
+    limit = int(os.getenv("CHAT_DAILY_LIMIT", "0") or 0)
+    if limit <= 0:
+        return None
+    try:
+        u = json.loads((HERE / ".usage.json").read_text())
+    except Exception:
+        u = {}
+    return max(0, limit - u.get(datetime.now().strftime("%Y-%m-%d"), 0))
+
+
+@app.get("/api/usage")
+def api_usage(x_session: str | None = Header(None)):
+    s = session(x_session)
+    return J({"balance": token_balance(), "session_tokens": s.get("tokens", 0), "questions_left": questions_left()})
 
 
 @app.post("/api/chat/reset")
@@ -234,6 +276,7 @@ def api_reset(x_session: str | None = Header(None)):
     s = session(x_session)
     if s["assistant"]:
         s["assistant"].reset()
+    s["tokens"] = 0
     s["synced"] = None
     return J({"ok": True})
 
