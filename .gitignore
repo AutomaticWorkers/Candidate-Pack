@@ -1,0 +1,8 @@
+.env
+__pycache__/
+data_versions/
+.usage.json
+~$*
+# Assessment workbooks are not published: put the three .xlsx files into data/
+data/*.xlsx
+data_replacement_demo/

@@ -1,0 +1,232 @@
+Data 482f3923 · months ['2026-04', '2026-05', '2026-06', '2026-07', '2026-08'] · model claude-opus-5-5
+
+### Which segments should we scale and which should we pause in August?
+
+  >> TOOL recommend_actions  params={"filters": {"months": ["2026-08"]}}
+  << DATA {"data_version": "482f3923", "period": "2026-08", "applied_filters": {"months": ["2026-08"]}, "threshold_mailed": 10000, "benchmark_pl_per_1k": 30.89, "threshold": 10000, "zone_counts": {"Gather evidence": 175, "Pause": 18, "Scale": 5}, "scale": [{"segment": "0-3 Month Multi", "mailed": 12950, "net_pl": 22533.76, "pl_per_1k": 1740.06, "orders_per_1k": 26.95, "qualifying_months": 1, "positive_months": 1, "reason": "positive in 1/1 qualifying months, above portfolio +31/1k", "text": "Scale '0-3 Month Multi': +1,740 Net P/L per 1,000 on 12,950 mailed (Net P/L +22,534; portfolio +31/1k). Each extra 10,000 mailed ≈ +17,401 if the rate holds — add volume in steps."}, {"segment": "0-3 Month Mono", "mailed": 18075, "net_pl": 14319.29, "pl_per_1k": 792.22, "orders_per_1k": 20.03, "qualifying_months": 1, "positive_months": 1, "reason": "positive in 1/1 qualifying months, above portfolio +31/1k", "text": "Scale '0-3 Month Mono': +792 Net P/L per 1,000 on 18,075 mailed (Net P/L +14,319; portfolio +31/1k). Each extra 10,000 mailed ≈ +7,922 if the rate holds — add volume in steps."}, {"segment": "0-2 Month Multi-Buyers [All Categories]", "mailed": 64753, "net_pl": 37963.15, "pl_per_1k": 586.28, "orders_per_1k": 13.37, "qualifying_months": 1, "positive_months": 1, "reason": "positive in 1/1 qualifying months, above portfolio +31/1k", "text": "Scale '0-2 Month Multi-Buyers [All Categories]': +586 Net P/L per 1,000 on 64,753 mailed (Net P/L +37,963; portfolio +31/1k). Each extra 10,000 mailed ...
+
+**Period:** 2026-08 · **Filters:** months = 2026-08 · **Data:** version 482f3923
+
+---
+
+### Scale (5 qualify; top 3 shown)
+
+| Segment | Net P/L per 1k | Mailed | Net P/L |
+|---|---|---|---|
+| 0-3 Month Multi | +1,740 | 12,950 | +22,534 |
+| 0-3 Month Mono | +792 | 18,075 | +14,319 |
+| 0-2 Month Multi-Buyers [All Categories] | +586 | 64,753 | +37,963 |
+
+All three are well above the portfolio benchmark of +31/1k. Each has only one qualifying month on record, so scale in steps rather than all at once.
+
+---
+
+### Pause (top 3 by absolute loss)
+
+| Segment | Net P/L per 1k | Mailed | Net P/L |
+|---|---|---|---|
+| 1Q26-2Q26 Buyers | -120 | 104,197 | -12,546 |
+| 2Q25-2x-Prostalife | -247 | 55,928 | -13,816 |
+| Prostalife Model Tier 1 | -587 | 19,856 | -11,660 |
+
+**1Q26-2Q26 Buyers** is the highest-priority pause — it carries the largest mailed volume at a loss rate of -120/1k. **Prostalife Model Tier 1** has the worst rate (-587/1k) despite lower volume.
+
+---
+
+### Worth watching (below 10k threshold, strong early signal)
+
+- **60-Day Select:** +3,245/1k on 6,621 mailed — highest rate in the data, but needs a controlled cell to reach ≥10k before scaling.
+- **0-3 Month COL Buyers:** +1,536/1k on 2,226 mailed — same situation.
+
+---
+
+**Coverage:** 204 mailed records (0.0%) have no segment label and are excluded from rankings but included in totals. 42 rows show a channel order mismatch (net -56 orders) — minor but worth a data check if order attribution matters for your wave planning.
+
+[carried filters: {'months': ['2026-08']}]
+
+
+### Same month, only external lists: mailed volume, Net P/L per 1,000 and orders by channel.
+
+  >> TOOL query_metrics  params={"filters": {"list_source": ["External"], "months": ["2026-08"]}, "group_by": "none"}
+  << DATA {"data_version": "482f3923", "period": "2026-08", "applied_filters": {"list_source": ["External"], "months": ["2026-08"]}, "threshold_mailed": 10000, "totals": {"records": 80.0, "mailed": 186867.0, "net_pl": -24849.96, "pl_per_1k": -132.9821, "net_orders": 1577.0, "orders_per_1k": 8.4392, "gross_orders": 1620.0, "refund_rate": 0.0284, "pl_per_order": -15.7577, "net_sales": 201423.06, "mail_orders": 773.0, "phone_orders": 807.0, "web_orders": 25.0, "unknown_orders": 18.0, "mail_share": 0.4763, "phone_share": 0.4972, "web_share": 0.0154, "unknown_share": 0.0111}, "coverage": {"rows": 80, "mailed": 186867, "share_of_mailed_in_same_months_unfiltered": 0.2141, "share_of_all_mailed_all_months": 0.0561, "unmatched_catalog_rows_in_selection": 0, "warnings": ["10 rows where channel orders ≠ gross_orders (net -3 orders)."]}}
+
+**Period:** 2026-08 · **Filters:** list_source = External, months = 2026-08 · **Data:** version 482f3923
+
+---
+
+| Metric | Value |
+|---|---|
+| Mailed | 186,867 |
+| Net P/L per 1,000 | -133.0 |
+| Net orders | 1,577 |
+| Orders per 1,000 | 8.44 |
+
+**Orders by channel:**
+
+| Channel | Orders | Share |
+|---|---|---|
+| Mail | 773 | 47.6% |
+| Phone | 807 | 49.7% |
+| Web | 25 | 1.5% |
+| Unknown | 18 | 1.1% |
+
+---
+
+**Coverage:** 10 rows where channel orders ≠ gross_orders (net -3 orders).
+
+[carried filters: {'list_source': ['External'], 'months': ['2026-08']}]
+
+
+### Now compare that with July.
+
+  >> TOOL compare_months  params={"dimension": "segment", "filters": {"list_source": ["External"]}, "month_a": "2026-07", "month_b": "2026-08"}
+  << DATA {"data_version": "482f3923", "period": "2026-07 to 2026-08 (2 months)", "applied_filters": {"list_source": ["External"]}, "threshold_mailed": 10000, "month_a": "2026-07", "month_b": "2026-08", "dimension": "segment", "totals": {"2026-07": {"mailed": 171351.0, "net_pl": -28155.97, "pl_per_1k": -164.3175, "net_orders": 1147.0, "orders_per_1k": 6.6939}, "2026-08": {"mailed": 186867.0, "net_pl": -24849.96, "pl_per_1k": -132.9821, "net_orders": 1577.0, "orders_per_1k": 8.4392}}, "delta_b_minus_a": {"mailed": 15516.0, "net_pl": 3306.01, "pl_per_1k": 31.34, "net_orders": 430.0, "orders_per_1k": 1.75}, "ranked_counts": {"2026-07": 5, "2026-08": 4}, "below_threshold": {"2026-07": {"groups": 6, "mailed": 25556}, "2026-08": {"groups": 8, "mailed": 35908}}, "rows": [{"segment": "2Q26 Buyers", "rank_a": null, "mailed_a": null, "net_pl_a": null, "pl_per_1k_a": null, "rank_b": 1.0, "mailed_b": 20073.0, "net_pl_b": -178.55, "pl_per_1k_b": -8.895, "rate_change": null, "status": "only 2026-08"}, {"segment": "4Q25-1Q26 Male Buyers", "rank_a": 3.0, "mailed_a": 29601.0, "net_pl_a": -9090.06, "pl_per_1k_a": -307.0862, "rank_b": 2.0, "mailed_b": 16590.0, "net_pl_b": -936.56, "pl_per_1k_b": -56.4533, "rate_change": 250.633, "status": "ranked in both"}, {"segment": "1Q26-2Q26 Buyers", "rank_a": null, "mailed_a": null, "net_pl_a": null, "pl_per_1k_a": null, "rank_b": 3.0, "mailed_b": 103561.0, "net_pl_b": -12421.46, "pl_per_1k_b": -119.9434, "rate_change": null, "status": "only 2026-08"}, {"segment":  ...
+
+**Period:** 2026-07 vs 2026-08 · **Filters:** list_source = External · **Data:** version 482f3923
+
+---
+
+### Totals
+
+| Metric | 2026-07 | 2026-08 | Δ (Aug - Jul) |
+|---|---|---|---|
+| Mailed | 171,351 | 186,867 | +15,516 |
+| Net P/L | -28,156 | -24,850 | +3,306 |
+| Net P/L per 1,000 | -164.3 | -133.0 | +31.3 |
+| Net orders | 1,147 | 1,577 | +430 |
+| Orders per 1,000 | 6.69 | 8.44 | +1.75 |
+
+Performance improved in August — fewer losses, higher order conversion.
+
+---
+
+### Segment movers (≥ 10k mailed in either month)
+
+| Segment | Jul (rank) | Aug (rank) | Change |
+|---|---|---|---|
+| 4Q25-1Q26 Male Buyers | -307/1k (3rd) | -56/1k (2nd) | +250/1k — biggest improvement |
+| 4Q25-1Q26 Buyers | -79/1k (1st) | — | Dropped out (no mail) |
+| 4Q25-1Q25 Buyers | -280/1k (2nd) | — | Dropped out |
+| Q3-Q4 2025 Buyers | -401/1k (5th) | — | Dropped out |
+| 1Q26 Buyers | -351/1k (4th) | — | Dropped out |
+| **2Q26 Buyers** | — | -9/1k (1st) | New, strongest in Aug |
+| **1Q26-2Q26 Buyers** | — | -120/1k (3rd) | New, large volume (103k) |
+
+---
+
+**Coverage:** 4 unmatched catalog rows in July/August combined; 46 channel mismatch rows (net -45 orders).
+
+[carried filters: {'list_source': ['External']}]
+
+
+### Please reload the data from data_replacement_demo   (typed in chat; the assistant ran reload_data itself)
+
+  >> TOOL reload_data  params={"folder": "data_replacement_demo"}
+  << DATA {"headline": "60 rows added, 5 removed, 120 changed; Net P/L 605,678 → 573,017 (-32,661); per 1k +182.0 → +170.5; new months ['2026-09']", "old_version": "482f3923", "new_version": "c70f10ce", "files": {"Campaign Results.xlsx": {"old": "b47acb385f", "new": "db1992e0ee", "changed": true}, "Offer Catalog.xlsx": {"old": "7dabf8272c", "new": "39d100c301", "changed": true}, "Campaign Response.xlsx": {"old": "6f70ebca9c", "new": "af5971002a", "changed": true}}, "rows_added": 60, "rows_removed": 5, "rows_changed": 120, "changed_columns": {"net_pl": 21, "brand": 47, "category": 47, "phone_orders": 58, "unknown_orders": 58}, "months_added": ["2026-09"], "months_removed": [], "totals": {"mailed": {"old": 3328348.0, "new": 3360050.0, "delta": 31702.0}, "net_pl": {"old": 605678.12, "new": 573016.65, "delta": -32661.47}, "pl_per_1k": {"old": 181.9756, "new": 170.5381, "delta": -11.4375}, "net_orders": {"old": 30359.0, "new": 30595.0, "delta": 236.0}, "orders_per_1k": {"old": 9.1213, "new": 9.1055, "delta": -0.0158}, "unknown_share": {"old": 0.0101, "new": 0.0202, "delta": 0.01}}, "by_month": [{"month": "2026-04", "mailed_old": 542958.0, "net_pl_old": 160497.34, "pl_per_1k_old": 295.5981, "unknown_share_old": 0.0077, "mailed_new": 518045, "net_pl_new": 165432.51, "pl_per_1k_new": 319.34, "unknown_share_new": 0.0079, "mailed_delta": -24913.0, "net_pl_delta": 4935.17, "pl_per_1k_delta": 23.742, "unknown_share_delta": 0.0001}, {"month": "2026-05", "mailed_old": 537902.0, "net_pl_old": 176209. ...
+
+  >> TOOL what_changed  params={}
+  << DATA {"headline": "60 rows added, 5 removed, 120 changed; Net P/L 605,678 → 573,017 (-32,661); per 1k +182.0 → +170.5; new months ['2026-09']", "old_version": "482f3923", "new_version": "c70f10ce", "files": {"Campaign Results.xlsx": {"old": "b47acb385f", "new": "db1992e0ee", "changed": true}, "Offer Catalog.xlsx": {"old": "7dabf8272c", "new": "39d100c301", "changed": true}, "Campaign Response.xlsx": {"old": "6f70ebca9c", "new": "af5971002a", "changed": true}}, "rows_added": 60, "rows_removed": 5, "rows_changed": 120, "changed_columns": {"net_pl": 21, "brand": 47, "category": 47, "phone_orders": 58, "unknown_orders": 58}, "months_added": ["2026-09"], "months_removed": [], "totals": {"mailed": {"old": 3328348.0, "new": 3360050.0, "delta": 31702.0}, "net_pl": {"old": 605678.12, "new": 573016.65, "delta": -32661.47}, "pl_per_1k": {"old": 181.9756, "new": 170.5381, "delta": -11.4375}, "net_orders": {"old": 30359.0, "new": 30595.0, "delta": 236.0}, "orders_per_1k": {"old": 9.1213, "new": 9.1055, "delta": -0.0158}, "unknown_share": {"old": 0.0101, "new": 0.0202, "delta": 0.01}}, "by_month": [{"month": "2026-04", "mailed_old": 542958.0, "net_pl_old": 160497.34, "pl_per_1k_old": 295.5981, "unknown_share_old": 0.0077, "mailed_new": 518045, "net_pl_new": 165432.51, "pl_per_1k_new": 319.34, "unknown_share_new": 0.0079, "mailed_delta": -24913.0, "net_pl_delta": 4935.17, "pl_per_1k_delta": 23.742, "unknown_share_delta": 0.0001}, {"month": "2026-05", "mailed_old": 537902.0, "net_pl_old": 176209. ...
+
+**Period:** 2026-04 through 2026-09 · **Filters:** list_source = External (carried forward) · **Data:** version c70f10ce
+
+---
+
+### What changed
+
+**Totals:** Net P/L 605,678 → 573,017 (-32,661); per 1k +182.0 → +170.5 (-11.4).
+
+- 60 rows added, 5 removed, 120 changed (21 Net P/L corrections, 47 brand/category updates, 58 phone/unknown order re-assignments).
+- **September added:** 56,615 mailed, -6,049 Net P/L (-107/1k).
+- **August revised sharply:** Net P/L +26,959 → -4,589 (-31,547 swing); unknown order share jumped 0.012 → 0.056 (58 rows affected).
+- April improved slightly (+4,935 Net P/L); May–July unchanged.
+
+**Biggest segment movers:**
+
+| Segment | Δ Net P/L | Current P/L per 1k | Mailed |
+|---|---|---|---|
+| **0-3 Month Multi** | -31,919 | +541 | 497,618 |
+| **Prostalife Model Tier 3** | -7,185 | -459 | 37,663 |
+| Alliant-Hrc-002m | +6,106 | — | removed |
+| 1Q26-2Q26 Buyers | -2,149 | -133 | 110,213 |
+
+**Decision zone change:**
+- **0-3 Month Multi** dropped from **Scale** to **Gather evidence** (positive in 4 of 5 months; now needs one more clean read).
+
+---
+
+### What deserves attention
+
+1. **August order-channel attribution changed:** unknown orders rose from 1.2% to 5.6% (58 rows re-assigned from phone/web). This is data-sourcing, not performance, but it may mask true web/phone conversion if misclassified.
+2. **September losses early:** -107/1k on 56k mailed. If September is incomplete, ignore; if final, it continues the August downturn.
+3. **0-3 Month Multi volatility:** Went from portfolio champion (+610/1k on 493k mailed) to flagged for inconsistency. The rate is still strong (+541), but one negative month triggered the hold.
+
+---
+
+### Do first
+
+**Pause Prostalife Model Tier 3:** -459 per 1,000 on 37,663 mailed (Net P/L -17,291).  
+Stopping it avoids ~17,291 if the rate holds. This is the new top-priority pause (overtook 4Q25-1Q26 Male Buyers).
+
+---
+
+### Still to check
+
+- **Catalog gaps rose:** 32 rows (42k mailed) → 84 rows (91k mailed, 2.71% of total). Two offer codes now missing (HAR-M-ML118, VEN-M-ML450). External-list filter won't catch them if the gap is in brand/category.
+- **September completeness:** Is the -107/1k final or partial data?
+- **0-3 Month Multi next read:** One more positive month moves it back to Scale; one more negative puts it at risk of pause despite high absolute profit.
+
+[carried filters: {'list_source': ['External']}]
+
+
+### We just refreshed the data from a replacement workbook. What changed, what deserves attention, and which action should we take first?
+
+**Period:** 2026-04 through 2026-09 · **Filters:** list_source = External (carried forward) · **Data:** version c70f10ce
+
+---
+
+### What changed
+
+**Totals:** Net P/L 605,678 → 573,017 (-32,661); per 1k +182.0 → +170.5 (-11.4).
+
+- 60 rows added, 5 removed, 120 changed (21 Net P/L corrections, 47 brand/category updates, 58 phone/unknown order re-assignments).
+- **September added:** 56,615 mailed, -6,049 Net P/L (-107/1k).
+- **August revised sharply:** Net P/L +26,959 → -4,589 (-31,547 swing); unknown order share jumped 1.2% → 5.6% (58 rows affected).
+- April improved slightly (+4,935 Net P/L); May–July unchanged.
+
+**Biggest segment movers:**
+
+| Segment | Δ Net P/L | Current P/L per 1k | Mailed |
+|---|---|---|---|
+| **0-3 Month Multi** | -31,919 | +541 | 497,618 |
+| **Prostalife Model Tier 3** | -7,185 | -459 | 37,663 |
+| Alliant-Hrc-002m | +6,106 | — | removed |
+| 1Q26-2Q26 Buyers | -2,149 | -133 | 110,213 |
+
+**Decision zone change:**
+- **0-3 Month Multi** dropped from **Scale** to **Gather evidence** (positive in 4 of 5 months; needs one more clean read before scaling).
+
+---
+
+### What deserves attention
+
+1. **August order-channel attribution changed:** unknown orders rose from 1.2% to 5.6% (58 rows re-assigned from phone/web). This is data-sourcing, not performance, but it may mask true web/phone conversion if misclassified.
+2. **September losses early:** -107/1k on 56k mailed. If September is incomplete, ignore; if final, it continues the August downturn.
+3. **0-3 Month Multi volatility:** Went from portfolio champion (+610/1k on 493k mailed) to flagged for inconsistency. The rate is still strong (+541), but one negative month triggered the hold.
+
+---
+
+### Do first
+
+**Pause Prostalife Model Tier 3:** -459 per 1,000 on 37,663 mailed (Net P/L -17,291).  
+Stopping it avoids ~17,291 if the rate holds. This is the new top-priority pause (overtook 4Q25-1Q26 Male Buyers).
+
+---
+
+### Still to check
+
+- **Catalog gaps rose:** 32 rows (42k mailed) → 84 rows (91k mailed, 2.71% of total). Two offer codes now missing (HAR-M-ML118, VEN-M-ML450). External-list filter won't catch them if the gap is in brand/category.
+- **September completeness:** Is the -107/1k final or partial data?
+- **0-3 Month Multi next read:** One more positive month moves it back to Scale; one more negative puts it at risk of pause despite high absolute profit.
+
+[carried filters: {'list_source': ['External']}]
+
