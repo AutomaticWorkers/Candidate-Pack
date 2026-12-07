@@ -1,4 +1,4 @@
-# Direct-Mail Decision Board + AI Assistant
+# AI Marketing Decision Maker — direct-mail dashboard + AI assistant
 Candidate: **Alexandr Tomilov** · Senior Data Analytics + AI Engineer assessment · 7 Dec 2026
 
 One metric layer, two front ends: a one-screen **decision dashboard** for the marketing lead and an **AI assistant**
@@ -19,11 +19,15 @@ Windows: double-click `run.bat`. The dashboard works without a key; only the �
 CLI alternative: `python ask.py` (commands `/reload [folder]`, `/filters`, `/reset`, `/quit`).
 
 **Refresh demo:** `python make_replacement.py` builds `data_replacement_demo/` (synthetic re-export: restated August P/L,
-new September rows, withdrawn rows, catalog changes, channel-tracking issue). In the sidebar type `data_replacement_demo`
+new September rows, withdrawn rows, catalog changes, channel-tracking issue). Open **🔄 Data** in the filter bar, type `data_replacement_demo`
 → **🔄 Refresh data** (or upload the replacement .xlsx files), then ask the assistant
 *"What changed, what deserves attention and what should we do first?"* — same chat, no restart.
 
 ## What is on the screen
+Layout: title in the centre, **one row of collapsible filters** (Months · Brand · Category · List source · Month A vs B ·
+threshold · Data/refresh), **dashboard on the left**, **AI assistant always open on the right** — on top of it an auto-generated
+**campaign report** (*what happened · for the next campaign · still to check*) that follows the filters, then the chat.
+
 | Area | Purpose |
 |---|---|
 | Header chips | Period, active filters, threshold, data version (hash of the three files) — always visible |
@@ -35,9 +39,9 @@ new September rows, withdrawn rows, catalog changes, channel-tracking issue). In
 | Month comparison | Pick Month A/B: KPI deltas, segment ranking with the threshold **applied to each month separately**, **Net P/L bridge** (waterfall of biggest movers) |
 | List source | Net P/L per 1,000 with volume on every bar + table (P/L per order, orders per 1,000) |
 | Order channels | Orders per 1,000 by Mail / Phone / Web / Unknown by month or list source + channel shares, refund rate |
-| Tabs | 💬 Assistant · 🔁 What changed (refresh diff) · 🧪 Data checks & definitions |
+| Tabs under the charts | 🎯 Segments (decision map + ranking) · ↔️ Month vs month · 📞 Order channels · 🔁 What changed · 🧪 Data checks |
 
-Filters: months (of `mail_date`), catalog **brand**, **category**, list source, ranking threshold (default 10,000).
+Filters (top bar): months (of `mail_date`), catalog **brand**, **category**, list source, ranking threshold (default 10,000). They also seed the assistant's context.
 
 ## Metric definitions (shared by dashboard and assistant)
 - **Month** = calendar month of `mail_date`.

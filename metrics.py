@@ -508,3 +508,62 @@ def what_changed(old: Dataset, new: Dataset, threshold=THRESHOLD) -> dict:
             "zone_changes": records(z), "top_actions_old": {k: ao[k][:1] for k in ("scale", "pause")},
             "top_actions_new": {k: an[k][:1] for k in ("scale", "pause", "evidence")},
             "check_changes": records(cc)}
+
+
+# ----------------------------------------------------------------------------- campaign report (right panel)
+def campaign_report(df: pd.DataFrame, threshold=THRESHOLD) -> dict:
+    """Deterministic brief: what happened + what to do in the next campaign + what to check. Same metrics as everywhere."""
+    if df.empty:
+        return {"period": "no data", "happened": ["No rows match the filters."], "next": [], "check": []}
+    t = summarize(df).iloc[0]
+    mo = summarize(df, "month")
+    hp = [f"**{t.mailed:,.0f}** mailed · Net P/L **{t.net_pl:+,.0f}** · **{t.pl_per_1k:+,.0f}** per 1,000 mailed."]
+    l0 = None
+    if len(mo) >= 2:
+        f0, l0 = mo.iloc[0], mo.iloc[-1]
+        hp.append(f"Yield per 1,000 went **{f0.pl_per_1k:+,.0f} ({f0.month}) → {l0.pl_per_1k:+,.0f} ({l0.month})** "
+                  f"while volume went {f0.mailed / 1000:,.0f}k → {l0.mailed / 1000:,.0f}k.")
+    ls = summarize(df, "list_source")
+    lsq = ls[ls["mailed"] >= threshold].sort_values("pl_per_1k", ascending=False)
+    neg = lsq[lsq["pl_per_1k"] < 0]
+    if len(lsq):
+        b = lsq.iloc[0]
+        hp.append(f"Best list source **{b.list_source}**: {b.pl_per_1k:+,.0f}/1k on {b.mailed:,.0f} mailed.")
+    if len(neg):
+        hp.append("Losing list sources: " + ", ".join(
+            f"**{r.list_source}** {r.pl_per_1k:+,.0f}/1k on {r.mailed:,.0f} ({r.net_pl:+,.0f})" for r in neg.itertuples()) + ".")
+    ch = t[CHANNELS]
+    if ch.sum():
+        hp.append("Orders by channel: " + " · ".join(f"{CHANNEL_LABELS[c]} {ch[c] / ch.sum():.0%}" for c in CHANNELS)
+                  + f" — {t.orders_per_1k:.1f} net orders per 1,000.")
+    acts = recommend_actions(df, threshold)
+    nx = []
+    if acts["scale"]:
+        a = acts["scale"][0]
+        nx.append(f"🟢 **Scale {a['segment']}** — {a['pl_per_1k']:+,.0f}/1k on {a['mailed']:,} mailed; "
+                  f"each +10k mailed ≈ {a['pl_per_1k'] * 10:+,.0f}. Add volume in steps.")
+    if acts["pause"]:
+        a = acts["pause"][0]
+        nx.append(f"🔴 **Pause {a['segment']}** — {a['pl_per_1k']:+,.0f}/1k on {a['mailed']:,} mailed; avoids ≈ {abs(a['net_pl']):,.0f}.")
+    if len(neg):
+        w = neg.sort_values("net_pl").iloc[0]
+        nx.append(f"✂️ **Cut or re-price {w.list_source} lists** — {w.pl_per_1k:+,.0f}/1k on {w.mailed:,.0f} mailed lost {abs(w.net_pl):,.0f}.")
+    if acts["evidence"]:
+        e = acts["evidence"][0]
+        nx.append(f"🧪 **Test {e['segment']}** — {e['pl_per_1k']:+,.0f}/1k on {e['mailed']:,} mailed; "
+                  + (f"mail a {threshold:,}+ cell before deciding." if e["mailed"] < threshold else "hold volume and re-read next month."))
+    if l0 is not None and t.pl_per_1k > 0 and l0.pl_per_1k < 0.5 * t.pl_per_1k:
+        nx.append(f"⚠️ **Don't add volume blindly** — {l0.month} earned {l0.pl_per_1k:+,.0f}/1k vs {t.pl_per_1k:+,.0f}/1k for the period; fix the list/segment mix first.")
+    ck = []
+    um = ~df["catalog_match"]
+    if um.any():
+        ck.append(f"{um.sum()} rows / {df.loc[um, 'mailed'].sum():,.0f} mailed have no catalog match (kept in totals).")
+    gap = int((df["channel_gap"] != 0).sum())
+    if gap:
+        ck.append(f"{gap} rows where channel orders ≠ gross orders.")
+    un = df.loc[df["segment"] == UNNAMED, "mailed"].sum()
+    if un:
+        ck.append(f"{un:,.0f} mailed without a segment label (not ranked).")
+    if ch.sum() and ch["unknown_orders"] / ch.sum() >= 0.05:
+        ck.append(f"Unknown channel is {ch['unknown_orders'] / ch.sum():.0%} of orders.")
+    return {"period": period_of(df), "happened": hp, "next": nx, "check": ck}
