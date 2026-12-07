@@ -236,11 +236,7 @@ with fb[5].popover("Data", width="stretch"):
 filters = {"months": sel_months, "brand": sel_brand, "category": sel_cat, "list_source": sel_ls}
 df_f, applied, notes = M.apply_filters(df_all, filters)
 df_nm, _, _ = M.apply_filters(df_all, {k: v for k, v in applied.items() if k != "months"})
-allt = M.summarize(df_all).iloc[0]
-st.markdown(f"<div class='ctx'><span class='chip'><b>Period</b>: {M.period_of(df_f)}</span>{chips(applied)}"
-            f"<span class='chip'>ranking ≥ {th:,} mailed</span>"
-            f"<span class='chip'><b>Unfiltered</b>: {allt.mailed:,.0f} mailed · {allt.net_pl:,.0f} Net P/L · all rows</span></div>",
-            unsafe_allow_html=True)
+st.markdown("<div style='height:10px'></div>", unsafe_allow_html=True)
 
 left, right = st.columns([1.75, 1], gap="large")
 
