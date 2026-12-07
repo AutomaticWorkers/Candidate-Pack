@@ -22,12 +22,8 @@ body { background: #eceef2; color: var(--color-ink); -webkit-font-smoothing: ant
 .card { position: relative; background: linear-gradient(180deg, #ffffff 0%, #fbfbfc 100%); border: 1px solid #dfe1e6; border-radius: 16px;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 1px 2px rgba(16,16,20,.05), 0 8px 24px -6px rgba(16,16,20,.10); }
 .lift { overflow: hidden; cursor: pointer; will-change: transform; transition: transform .2s cubic-bezier(.2,.7,.2,1), box-shadow .2s, opacity .2s, border-color .2s; }
-.lift::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
-  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.8) 46%, rgba(205,222,245,.45) 52%, transparent 66%);
-  transform: translateX(-130%); transition: transform .9s cubic-bezier(.2,.7,.2,1); }
 .lift:hover { transform: translateY(-2px); border-color: #cdd1d8;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 2px 4px rgba(16,16,20,.06), 0 18px 36px -10px rgba(16,16,20,.22); }
-.lift:hover::after { transform: translateX(130%); }
 .lift:active { transform: translateY(0); }
 /* spotlight focus: hovering one card dims its neighbours */
 .dim-overlay { position: fixed; inset: 0; background: rgba(17, 20, 28, .20); opacity: 0; pointer-events: none; transition: opacity .25s ease; z-index: 40; }

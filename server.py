@@ -298,6 +298,17 @@ def api_usage(x_session: str | None = Header(None)):
     return J({"balance": token_balance(), "budget": budget, "session_tokens": s.get("tokens", 0), "questions_left": questions_left()})
 
 
+GUIDE = HERE / "docs" / "Instructions - AI Marketing Decision Maker.pdf"
+
+
+@app.get("/api/guide")
+def api_guide():
+    if not GUIDE.exists():
+        return J({"error": "guide not found"}, 404)
+    return Response(GUIDE.read_bytes(), media_type="application/pdf",
+                    headers={"Content-Disposition": 'inline; filename="Instructions - AI Marketing Decision Maker.pdf"'})
+
+
 @app.post("/api/chat/reset")
 def api_reset(x_session: str | None = Header(None)):
     s = session(x_session)
