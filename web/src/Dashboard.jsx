@@ -83,7 +83,7 @@ function ActionCard({ kind, tag, color, x, th, onAsk }) {
             <span className="text-[19px] font-medium tnum">{short(x.mailed)}</span>
             <span className="text-[12px] text-mute">mailed</span>
           </div>
-          <div className="text-[12px] text-mute mt-1.5 truncate" title={x.text}>{line}</div>
+          <div className="text-[12px] text-mute mt-1.5 truncate text-center" title={x.text}>{line}</div>
         </>
       ) : <div className="text-[13px] text-mute mt-2">No segment meets the rule</div>}
     </div>
