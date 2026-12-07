@@ -19,16 +19,17 @@ export function Chip({ active, children, className = "", ...p }) {
 }
 
 /** "All" + options; selecting every option collapses back to All. */
-export function ChipGroup({ options, value, onChange, fmt = (x) => x }) {
-  const toggle = (o) => {
-    let v = value.includes(o) ? value.filter((x) => x !== o) : [...value, o];
-    if (v.length === options.length) v = [];
-    onChange(v);
+export function ChipGroup({ options, value, onChange, onPeek, fmt = (x) => x }) {
+  const next = (o) => {
+    const v = value.includes(o) ? value.filter((x) => x !== o) : [...value, o];
+    return v.length === options.length ? [] : v;
   };
   return (
     <div className="flex items-center gap-1.5">
-      <Chip active={value.length === 0} onClick={() => onChange([])}>All</Chip>
-      {options.map((o) => <Chip key={o} active={value.includes(o)} onClick={() => toggle(o)}>{fmt(o)}</Chip>)}
+      <Chip active={value.length === 0} onClick={() => onChange([])} onMouseEnter={() => onPeek?.([])}>All</Chip>
+      {options.map((o) => (
+        <Chip key={o} active={value.includes(o)} onClick={() => onChange(next(o))} onMouseEnter={() => onPeek?.(next(o))}>{fmt(o)}</Chip>
+      ))}
     </div>
   );
 }

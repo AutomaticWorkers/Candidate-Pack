@@ -73,9 +73,12 @@ def fmt_rate(x) -> str:
 
 
 def _ratio(a, b, scale=1.0):
-    a = pd.Series(a, dtype=float)
-    b = pd.Series(b, dtype=float)
-    return scale * a / b.where(b != 0)
+    a = np.asarray(a, dtype=float)
+    b = np.asarray(b, dtype=float)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        r = scale * a / b
+    r[~np.isfinite(r)] = np.nan
+    return r
 
 
 def _sha(path: Path) -> str:
@@ -186,7 +189,7 @@ def build(results: pd.DataFrame, catalog: pd.DataFrame, response: pd.DataFrame):
     r = r.merge(sp[["record_id"] + [x for x in RESP_NUM if x in sp.columns]], on="record_id", how="left", validate="one_to_one")
     for col in RESP_NUM:
         r[col] = pd.to_numeric(r[col], errors="coerce").fillna(0)
-    r["has_response"] = ~miss.values
+    r["has_response"] = ~miss
     gap = r["gross_orders"] - r[CHANNELS].sum(axis=1)
     add("Channel orders add up to gross_orders", not (gap != 0).any(),
         f"{(gap != 0).sum()} rows differ (net {gap.sum():+,.0f} orders). Channel views use channel columns; order totals use gross/net columns",
@@ -299,14 +302,14 @@ def apply_filters(df: pd.DataFrame, filters):
 
 def add_rates(g: pd.DataFrame) -> pd.DataFrame:
     g = g.copy()
-    g["pl_per_1k"] = _ratio(g["net_pl"], g["mailed"], 1000).values
-    g["orders_per_1k"] = _ratio(g["net_orders"], g["mailed"], 1000).values
-    g["sales_per_1k"] = _ratio(g["net_sales"], g["mailed"], 1000).values
-    g["pl_per_order"] = _ratio(g["net_pl"], g["net_orders"]).values
-    g["refund_rate"] = _ratio(g["refund_orders"], g["gross_orders"]).values
+    g["pl_per_1k"] = _ratio(g["net_pl"], g["mailed"], 1000)
+    g["orders_per_1k"] = _ratio(g["net_orders"], g["mailed"], 1000)
+    g["sales_per_1k"] = _ratio(g["net_sales"], g["mailed"], 1000)
+    g["pl_per_order"] = _ratio(g["net_pl"], g["net_orders"])
+    g["refund_rate"] = _ratio(g["refund_orders"], g["gross_orders"])
     tot = g[CHANNELS].sum(axis=1)
     for c in CHANNELS:
-        g[c.replace("_orders", "_share")] = _ratio(g[c], tot).values
+        g[c.replace("_orders", "_share")] = _ratio(g[c], tot)
     return g
 
 
@@ -358,7 +361,23 @@ def coverage(df_f, df_all, applied, threshold=THRESHOLD, notes=None) -> dict:
 
 
 # ----------------------------------------------------------------------------- decisions
+_DEC_CACHE: dict = {}
+
+
 def decisions(df: pd.DataFrame, threshold=THRESHOLD):
+    """Memoised for the same frame object (dashboard, actions and report reuse one filtered frame)."""
+    key = (id(df), len(df), float(df["mailed"].sum()) if len(df) else 0.0, threshold)
+    hit = _DEC_CACHE.get(key)
+    if hit is not None and hit[0] is df:
+        return hit[1].copy(), hit[2]
+    seg, bench = _decisions(df, threshold)
+    if len(_DEC_CACHE) > 8:
+        _DEC_CACHE.clear()
+    _DEC_CACHE[key] = (df, seg, bench)
+    return seg.copy(), bench
+
+
+def _decisions(df: pd.DataFrame, threshold=THRESHOLD):
     """Per named segment: totals, month consistency and a decision zone. Returns (table, portfolio rate)."""
     bench = float(summarize(df)["pl_per_1k"].iloc[0]) if len(df) else float("nan")
     named = df[df["segment"] != UNNAMED]

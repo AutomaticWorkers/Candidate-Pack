@@ -120,7 +120,7 @@ const Thinking = () => (
   </div>
 );
 
-export default function Assistant({ report, period, messages, setMessages, filters, onData }) {
+export default function Assistant({ report, period, messages, setMessages, filters, onData, ask }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const end = useRef(null);
@@ -151,10 +151,11 @@ export default function Assistant({ report, period, messages, setMessages, filte
       setBusy(false);
     }
   };
+  useEffect(() => { if (ask?.q) send(ask.q); }, [ask]); // eslint-disable-line react-hooks/exhaustive-deps
   const reset = async () => { await api.reset().catch(() => {}); setMessages([]); };
 
   return (
-    <aside className="min-h-0 bg-white rounded-2xl border border-line flex flex-col overflow-hidden">
+    <aside className="card min-h-0 flex flex-col overflow-hidden">
       <div className="h-12 shrink-0 px-5 flex items-center justify-between border-b border-line">
         <div className="flex items-center gap-2"><span className="w-2 h-2 rounded-full bg-[#0aac23]" /><span className="text-[15px] font-medium">AI assistant</span></div>
         {messages.length > 0 && <button onClick={reset} className="text-[12px] text-mute hover:text-ink">New chat</button>}
@@ -174,7 +175,7 @@ export default function Assistant({ report, period, messages, setMessages, filte
           ))}
         </div>
         <form onSubmit={(e) => { e.preventDefault(); send(); }}
-              className="flex items-end gap-2 rounded-2xl border border-line focus-within:border-line2 bg-canvas/60 pl-4 pr-2 py-2">
+              className="chatbox flex items-end gap-2 rounded-2xl border border-line bg-canvas/60 pl-4 pr-2 py-2 transition-shadow">
           <textarea ref={ta} rows={1} value={text} onChange={(e) => setText(e.target.value)}
                     onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
                     placeholder="Ask about mailings, P/L, segments, orders, channels…"

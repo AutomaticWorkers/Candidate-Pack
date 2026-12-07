@@ -18,6 +18,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from fastapi import Body, FastAPI, File, Header, UploadFile
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
 
@@ -33,6 +34,8 @@ SESSIONS: "OrderedDict[str, dict]" = OrderedDict()
 KPI_COLS = ("mailed", "net_pl", "pl_per_1k", "orders_per_1k")
 
 app = FastAPI(title="AI Marketing Decision Maker", docs_url=None, redoc_url=None)
+app.add_middleware(GZipMiddleware, minimum_size=1000)
+CACHE: "OrderedDict[str, bytes]" = OrderedDict()  # dashboard payloads by (data version, filters, threshold, months)
 
 
 # ----------------------------------------------------------------------------- helpers
@@ -130,6 +133,23 @@ def api_dashboard(body: dict = Body(...), x_session: str | None = Header(None)):
     store = s["store"]
     th = int(body.get("threshold") or M.THRESHOLD)
     store.threshold = th
+    key = json.dumps([store.current.meta["version"], M.normalize_filters(body.get("filters")), th,
+                      body.get("month_a"), body.get("month_b")], sort_keys=True)
+    with LOCK:
+        hit = CACHE.get(key)
+        if hit is not None:
+            CACHE.move_to_end(key)
+    if hit is not None:
+        return Response(hit, media_type="application/json")
+    resp = build_dashboard(store, body, th)
+    with LOCK:
+        CACHE[key] = resp.body
+        while len(CACHE) > 400:
+            CACHE.popitem(last=False)
+    return resp
+
+
+def build_dashboard(store, body, th):
     df_all = store.current.df
     months = store.current.meta["months"]
     df_f, applied, notes = M.apply_filters(df_all, body.get("filters"))
@@ -252,6 +272,9 @@ def api_upload(files: list[UploadFile] = File(...), x_session: str | None = Head
         return J({"error": str(e)}, 400)
     return J({"diff": s["diff"], "meta": meta_payload(s), "replaced": used})
 
+
+# warm the cache for the first screen every visitor sees
+CACHE[json.dumps([BASE.meta["version"], {}, M.THRESHOLD, None, None], sort_keys=True)] =     build_dashboard(M.DataStore.from_dataset(BASE, HERE), {"filters": {}}, M.THRESHOLD).body
 
 if DIST.exists():
     app.mount("/", StaticFiles(directory=DIST, html=True), name="web")

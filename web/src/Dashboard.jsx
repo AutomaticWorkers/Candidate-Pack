@@ -10,20 +10,20 @@ const AXIS = { fontSize: 11, fill: "#9a9ea6" };
 
 /* ------------------------------------------------------------------ KPI tiles */
 const KPI = [
-  { key: "mailed", label: "Mailed", fmt: (v) => short(v), exact: (v) => num(v), d: (v) => short(Math.abs(v)) },
-  { key: "net_pl", label: "Net P/L", fmt: (v) => short(v), exact: (v) => num(v), d: (v) => short(Math.abs(v)) },
-  { key: "pl_per_1k", label: "P/L per 1k mailed", fmt: (v) => signed(v), exact: (v) => signed(v, 1), d: (v) => num(Math.abs(v)) },
-  { key: "orders_per_1k", label: "Orders per 1k", fmt: (v) => num(v, 1), exact: (v) => num(v, 2), d: (v) => num(Math.abs(v), 1) },
+  { key: "mailed", ask: "Explain the mailed volume trend by month and what drove the latest change.", label: "Mailed", fmt: (v) => short(v), exact: (v) => num(v), d: (v) => short(Math.abs(v)) },
+  { key: "net_pl", ask: "Explain the Net P/L trend by month and which segments and list sources drove the latest change.", label: "Net P/L", fmt: (v) => short(v), exact: (v) => num(v), d: (v) => short(Math.abs(v)) },
+  { key: "pl_per_1k", ask: "Why did Net P/L per 1,000 mailed change in the latest month? Break it down by list source and segment.", label: "P/L per 1k mailed", fmt: (v) => signed(v), exact: (v) => signed(v, 1), d: (v) => num(Math.abs(v)) },
+  { key: "orders_per_1k", ask: "Explain net orders per 1,000 mailed by month and by order channel.", label: "Orders per 1k", fmt: (v) => num(v, 1), exact: (v) => num(v, 2), d: (v) => num(Math.abs(v), 1) },
 ];
 
-export function Kpis({ kpis }) {
+export function Kpis({ kpis, onAsk }) {
   return (
-    <div className="grid grid-cols-4 gap-3">
+    <div className="focus-row grid grid-cols-4 gap-3">
       {KPI.map((k) => {
         const x = kpis[k.key];
         const d = x.delta;
         return (
-          <div key={k.key} className="bg-white rounded-2xl border border-line px-4 pt-3 pb-2.5 flex flex-col">
+          <div key={k.key} role="button" tabIndex={0} title="Ask the assistant about this metric" onClick={() => onAsk?.(k.ask)} onKeyDown={(e) => e.key === "Enter" && onAsk?.(k.ask)} className="card lift px-4 pt-3 pb-2.5 flex flex-col">
             <div className="flex items-center justify-between gap-2">
               <span className="eyebrow">{k.label}</span>
               {d && (
@@ -46,16 +46,21 @@ export function Kpis({ kpis }) {
 }
 
 /* ------------------------------------------------------------------ action cards */
-export function Actions({ actions, th }) {
+const QUESTION = {
+  scale: (s) => `Why should we scale "${s}"? Show its monthly Net P/L per 1,000 and mailed volume, orders by channel, and what could go wrong.`,
+  pause: (s) => `Why should we pause "${s}"? Show its monthly Net P/L per 1,000 and mailed volume and how much pausing saves.`,
+  evidence: (s) => `What evidence do we still need on "${s}" before deciding? Show its monthly numbers and the volume needed.`,
+};
+export function Actions({ actions, th, onAsk }) {
   const cards = [
     { kind: "scale", tag: "Scale", color: "#0aac23", x: actions.scale?.[0] },
     { kind: "pause", tag: "Pause", color: "#dc3c3d", x: actions.pause?.[0] },
     { kind: "evidence", tag: "Test more", color: "#e09a00", x: actions.evidence?.[0] },
   ];
-  return <div className="grid grid-cols-3 gap-3">{cards.map((c) => <ActionCard key={c.kind} {...c} th={th} />)}</div>;
+  return <div className="focus-row grid grid-cols-3 gap-3">{cards.map((c) => <ActionCard key={c.kind} {...c} th={th} onAsk={onAsk} />)}</div>;
 }
 
-function ActionCard({ kind, tag, color, x, th }) {
+function ActionCard({ kind, tag, color, x, th, onAsk }) {
   let line = "";
   if (x) {
     if (kind === "scale") line = `${sshort(x.pl_per_1k * 10)} per extra 10K mailed · ${x.positive_months}/${x.qualifying_months} months positive`;
@@ -63,21 +68,24 @@ function ActionCard({ kind, tag, color, x, th }) {
     else line = x.mailed < th ? `Only ${num(x.mailed)} mailed — test up to ${th / 1000}K` : `Positive ${x.positive_months}/${x.qualifying_months} months — re-read next month`;
   }
   return (
-    <div className="relative bg-white rounded-2xl border border-line pl-5 pr-4 py-3 overflow-hidden">
+    <div role="button" tabIndex={0} title="Ask the assistant about this action"
+         onClick={() => x && onAsk?.(QUESTION[kind](x.segment))} onKeyDown={(e) => e.key === "Enter" && x && onAsk?.(QUESTION[kind](x.segment))}
+         className="card lift pl-5 pr-4 py-3">
       <span className="absolute left-0 top-0 bottom-0 w-[3px]" style={{ background: color }} />
-      <div className="text-[11px] font-semibold tracking-[0.08em] uppercase" style={{ color }}>{tag}</div>
+      <div className="text-[11px] font-semibold tracking-[0.08em] uppercase text-center" style={{ color }}>{tag}</div>
       {x ? (
         <>
-          <div className="text-[15px] font-medium truncate mt-0.5" title={x.segment}>{x.segment}</div>
-          <div className="flex items-baseline gap-1.5 mt-1">
-            <span className="text-[30px] leading-none font-medium tracking-[-0.03em] tnum">{signed(x.pl_per_1k)}</span>
+          <div className="text-[15px] font-medium truncate mt-0.5 text-center" title={x.segment}>{x.segment}</div>
+          <div className="flex items-baseline justify-center gap-1.5 mt-1.5">
+            <span className="text-[32px] leading-none font-medium tracking-[-0.03em] tnum" style={{ color }}>{signed(x.pl_per_1k)}</span>
             <span className="text-[12px] text-mute">per 1k</span>
-            <span className="ml-auto text-[17px] font-medium tnum">{short(x.mailed)}</span>
+            <span className="w-px h-5 bg-line2 mx-2 self-center" />
+            <span className="text-[19px] font-medium tnum">{short(x.mailed)}</span>
             <span className="text-[12px] text-mute">mailed</span>
           </div>
-          <div className="text-[12px] text-mute mt-1.5 truncate" title={x.text}>{line}</div>
+          <div className="text-[12px] text-mute mt-1.5 truncate text-center" title={x.text}>{line}</div>
         </>
-      ) : <div className="text-[13px] text-mute mt-2">No segment meets the rule</div>}
+      ) : <div className="text-[13px] text-mute mt-2 text-center">No segment meets the rule</div>}
     </div>
   );
 }
@@ -97,7 +105,7 @@ export function Carousel({ slides }) {
   }, [go]);
   const s = slides[i];
   return (
-    <div className="relative flex-1 min-h-0 bg-white rounded-2xl border border-line flex flex-col">
+    <div className="card flex-1 min-h-0 flex flex-col">
       <div className="flex items-center gap-3 px-6 pt-3.5">
         <h2 className="text-[15px] font-medium">{s.title}</h2>
         <div className="flex items-center gap-1.5">

@@ -84,13 +84,14 @@ function DataMenu({ meta, onReloaded, onError }) {
   );
 }
 
-export default function Filters({ meta, f, setF, th, setTh, onReloaded, onError }) {
+export default function Filters({ meta, f, setF, th, setTh, onReloaded, onError, prefetch }) {
   const set = (k) => (v) => setF((p) => ({ ...p, [k]: v }));
+  const peek = (k) => (v) => prefetch?.({ ...f, [k]: v });
   return (
-    <div className="flex items-center gap-3 bg-white border border-line rounded-2xl px-3 py-2">
-      <ChipGroup options={meta.months} value={f.months} onChange={set("months")} fmt={mon} />
+    <div className="card relative z-30 flex items-center gap-3 px-3 py-2">
+      <ChipGroup options={meta.months} value={f.months} onChange={set("months")} onPeek={peek("months")} fmt={mon} />
       <span className="w-px h-5 bg-line shrink-0" />
-      <ChipGroup options={meta.list_sources} value={f.list_source} onChange={set("list_source")} />
+      <ChipGroup options={meta.list_sources} value={f.list_source} onChange={set("list_source")} onPeek={peek("list_source")} />
       <div className="ml-auto flex items-center gap-1.5">
         <Dropdown label={label(f.brand, "All brands")} active={f.brand.length > 0} width={320}>
           <PickList options={meta.brands} value={f.brand} onChange={set("brand")} />
