@@ -47,11 +47,13 @@ div[data-testid="stPopover"] button{background:#fff;border:1px solid #dfe5ef;bor
 div[data-testid="stPopover"] button:hover{border-color:#1d5fd1;color:#1d5fd1}
 .ctx{text-align:center;margin:4px 0 8px 0}
 .chip{display:inline-block;background:#fff;border:1px solid #e3e8f0;border-radius:999px;padding:3px 12px;margin:0 4px 4px 0;font-size:.88rem;color:#374151}
-.kpi{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:10px 14px 8px}
-.kpi .top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
-.kpi .l{color:#666;font-size:.9rem;font-weight:600;white-space:nowrap}
-.kpi .v{color:#191919;font-size:2.7rem;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-top:2px}
-.kpi .d{font-size:1rem;font-weight:800;white-space:nowrap}
+.kpi{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px 14px 8px;text-align:center;position:relative}
+.kpi .l{color:#6b7280;font-size:.78rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.kpi .v{color:#191919;font-size:2.8rem;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:4px 0 2px}
+.kpi .top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.kpi .d{font-size:.92rem;font-weight:800;white-space:nowrap}
+.kpi .vs{font-size:.72rem;color:#9ca3af;font-weight:600;margin-left:3px}
+.kpi svg{display:block;margin:0 auto}
 .up{color:#15803d}.down{color:#b91c1c}.flat{color:#6b7280}
 .act{background:#fff;border:1px solid #e5e7eb;border-left:4px solid var(--c);border-radius:12px;padding:9px 13px}
 .act .tag{font-size:.75rem;font-weight:800;letter-spacing:.08em;color:var(--c)}
@@ -258,29 +260,40 @@ with left:
             return f"{v / 1e3:,.1f}K"
         return f"{v:,.{dec}f}"
 
-    kc = st.columns([0.85, 1, 1, 1, 1], vertical_alignment="center")
-    with kc[0].container(key="cmp"):
-        st.markdown("<p class='cmpl'>Compare</p>", unsafe_allow_html=True)
-        mb = st.selectbox("Month B", months, index=months.index(db), format_func=lambda m: f"{MON[m]} {m[:4]}", key="f_mb", label_visibility="collapsed")
-        st.markdown("<p class='cmpl'>vs</p>", unsafe_allow_html=True)
-        ma = st.selectbox("Month A", months, index=months.index(da), format_func=lambda m: f"{MON[m]} {m[:4]}", key="f_ma", label_visibility="collapsed")
-    mm = M.summarize(df_nm, "month").set_index("month")
+    mo_k = M.summarize(df_f, "month")
 
     def delta(col, dec=0):
-        if ma not in mm.index or mb not in mm.index or ma == mb:
+        if len(mo_k) < 2:
             return ""
-        dv = mm.loc[mb, col] - mm.loc[ma, col]
+        a_, b_ = mo_k.iloc[-2], mo_k.iloc[-1]
+        dv = b_[col] - a_[col]
         cls = "flat" if round(dv, dec) == 0 else ("up" if dv > 0 else "down")
-        return f"<span class='d {cls}' title='{MON[mb]} vs {MON[ma]}'>{'▲' if dv > 0 else '▼'} {short(abs(dv), dec)}</span>"
+        return (f"<span class='d {cls}' title='{MON[b_.month]} vs {MON[a_.month]}'>{'▲' if dv > 0 else '▼'} {short(abs(dv), dec)}"
+                f"<span class='vs'>vs {MON[a_.month]}</span></span>")
 
-    tiles = [("Mailed", short(tot.mailed), f"{tot.mailed:,.0f}", delta("mailed")),
-             ("Net P/L", short(tot.net_pl), f"{tot.net_pl:,.0f}", delta("net_pl")),
-             ("P/L per 1k", f"{tot.pl_per_1k:+,.0f}", f"{tot.pl_per_1k:+,.1f}", delta("pl_per_1k")),
-             ("Orders per 1k", f"{tot.orders_per_1k:,.1f}", f"{tot.orders_per_1k:,.2f}", delta("orders_per_1k", 1))]
-    for col_, (l_, v_, exact, d_) in zip(kc[1:], tiles):
-        col_.markdown(f"<div class='kpi'><div class='top'><span class='l'>{l_}</span>{d_}</div><div class='v' title='{exact}'>{v_}</div></div>",
+    def spark(col):
+        v = list(mo_k[col].astype(float))
+        if len(v) < 2:
+            return ""
+        w, h, pad = 150, 30, 4
+        lo, hi = min(v), max(v)
+        rng = (hi - lo) or 1
+        pts = [(pad + i * (w - 2 * pad) / (len(v) - 1), h - pad - (x - lo) / rng * (h - 2 * pad)) for i, x in enumerate(v)]
+        poly = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+        lx, ly = pts[-1]
+        return (f"<svg width='{w}' height='{h}' viewBox='0 0 {w} {h}'><polyline points='{poly}' fill='none' stroke='#257de0' stroke-width='2' "
+                f"stroke-linejoin='round' stroke-linecap='round'/><circle cx='{lx:.1f}' cy='{ly:.1f}' r='3.5' fill='#257de0' stroke='#fff' stroke-width='1.5'/></svg>")
+
+    tiles = [("Mailed", short(tot.mailed), f"{tot.mailed:,.0f}", delta("mailed"), spark("mailed")),
+             ("Net P/L", short(tot.net_pl), f"{tot.net_pl:,.0f}", delta("net_pl"), spark("net_pl")),
+             ("P/L per 1k", f"{tot.pl_per_1k:+,.0f}", f"{tot.pl_per_1k:+,.1f}", delta("pl_per_1k"), spark("pl_per_1k")),
+             ("Orders per 1k", f"{tot.orders_per_1k:,.1f}", f"{tot.orders_per_1k:,.2f}", delta("orders_per_1k", 1), spark("orders_per_1k"))]
+    kc = st.columns(4)
+    for col_, (l_, v_, exact, d_, sp_) in zip(kc, tiles):
+        col_.markdown(f"<div class='kpi'><div class='top'><span class='l'>{l_}</span>{d_}</div><div class='v' title='{exact}'>{v_}</div>{sp_}</div>",
                       unsafe_allow_html=True)
 
+    st.markdown("<div style='height:8px'></div>", unsafe_allow_html=True)
     acts = M.recommend_actions(df_f, int(th))
     bench = acts["benchmark_pl_per_1k"]
 
@@ -357,6 +370,9 @@ with left:
                          "orders_per_1k": st.column_config.NumberColumn("orders /1k", format="%.1f"),
                          "q_months": st.column_config.NumberColumn("months ≥ threshold"), "pos_months": st.column_config.NumberColumn("positive")})
     with t2:
+        sc1, sc2, _sp = st.columns([1, 1, 3])
+        mb = sc1.selectbox("Month", months, index=months.index(db), format_func=lambda m: f"{MON[m]} {m[:4]}", key="f_mb")
+        ma = sc2.selectbox("compared with", months, index=months.index(da), format_func=lambda m: f"{MON[m]} {m[:4]}", key="f_ma")
         cm = M.compare_months(df_nm, ma, mb, int(th))
         ta, tb = cm["totals"][ma], cm["totals"][mb]
         m = st.columns(4)
