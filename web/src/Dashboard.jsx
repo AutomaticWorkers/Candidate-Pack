@@ -133,7 +133,7 @@ const Arrow = ({ side, onClick }) => (
 
 /* ------------------------------------------------------------------ slide 1: overview */
 const Pane = ({ title, children, footer }) => (
-  <div className="min-h-0 flex flex-col">
+  <div className="pane min-h-0 flex flex-col">
     <h3 className="text-center text-[13.5px] font-medium text-ink/75 tracking-[-0.005em] whitespace-nowrap mb-2">{title}</h3>
     <div className="flex-1 min-h-0">{children}</div>
     {footer}
@@ -248,7 +248,7 @@ export function DecisionMap({ points, th, bench }) {
   const ticks = [1e3, 3e3, 1e4, 3e4, 1e5, 3e5, 1e6].filter((t) => t >= lo && t <= hi);
   const smax = Math.max(1, ...points.map((p) => p.size || 0));
   return (
-    <div className="h-full flex flex-col">
+    <div className="pane h-full flex flex-col">
       <div className="flex justify-end gap-4 text-[12px] text-mute -mt-1 mb-1">
         {ZONES.map((z) => <span key={z} className="flex items-center gap-1.5"><span className="w-2 h-2 rounded-full" style={{ background: ZONE[z] }} />{z}</span>)}
       </div>
@@ -292,7 +292,7 @@ export function Ranked({ d, months, setCmp }) {
   const sel = "h-8 rounded-full border border-line bg-white px-3 text-[13px] outline-none hover:border-line2";
   return (
     <div className="grid grid-cols-[1fr_1.2fr] gap-8 h-full">
-      <div className="min-h-0 flex flex-col">
+      <div className="pane min-h-0 flex flex-col">
         <div className="h-8 flex items-center text-[13px] text-mute">{d.period} · {d.ranked.length} segments with ≥ {d.threshold / 1000}K mailed</div>
         <div className="flex-1 min-h-0">
           <Table rows={d.ranked} cols={[
@@ -304,7 +304,7 @@ export function Ranked({ d, months, setCmp }) {
           ]} />
         </div>
       </div>
-      <div className="min-h-0 flex flex-col">
+      <div className="pane min-h-0 flex flex-col">
         <div className="h-8 flex items-center gap-2 text-[13px]">
           <select className={sel} value={B} onChange={(e) => setCmp((p) => ({ ...p, b: e.target.value }))}>
             {months.map((m) => <option key={m} value={m}>{monY(m)}</option>)}

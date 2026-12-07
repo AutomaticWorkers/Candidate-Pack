@@ -31,7 +31,11 @@ body { background: #eceef2; color: var(--color-ink); -webkit-font-smoothing: ant
 .lift:active { transform: translateY(0); }
 /* spotlight focus: hovering one card dims its neighbours */
 .dim-overlay { position: fixed; inset: 0; background: rgba(17, 20, 28, .20); opacity: 0; pointer-events: none; transition: opacity .25s ease; z-index: 40; }
-body:has(.lift:hover) .dim-overlay { opacity: 1; }
+body:has(.lift:hover, .pane:hover) .dim-overlay { opacity: 1; }
+/* chart blocks: hover lifts the block above the dimmed page */
+.pane { position: relative; border-radius: 14px; padding: 8px 10px; margin: -8px -10px; transition: background .2s, box-shadow .2s, transform .2s; }
+.pane:hover { z-index: 50; background: #fff; transform: translateY(-1px);
+  box-shadow: 0 0 0 1px #dfe1e6, 0 20px 44px -14px rgba(16,16,20,.30); }
 .lift:hover { z-index: 50; }
 
 /* pointer on everything clickable; visible keyboard focus */
