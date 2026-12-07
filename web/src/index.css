@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+/* GT Eesti is used where it is installed (licensed desktop font); everyone else gets Onest. */
+@theme {
+  --font-sans: "GT Eesti Pro Display", "GT Eesti Display", "GT Eesti LC Display", "Onest", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --color-ink: #191919;
+  --color-mute: #6b6f76;
+  --color-faint: #9a9ea6;
+  --color-line: #e8e8ec;
+  --color-line2: #d5d6db;
+  --color-canvas: #f5f5f7;
+  --color-pos: #257de0;
+  --color-neg: #dc3c3d;
+  --color-up: #0b8a24;
+}
+
+html, body, #root { height: 100%; }
+body { background: var(--color-canvas); color: var(--color-ink); -webkit-font-smoothing: antialiased; }
+.tnum { font-variant-numeric: tabular-nums; }
+.eyebrow { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 500; color: var(--color-mute); }
+.scroll-thin { scrollbar-width: thin; scrollbar-color: #d5d6db transparent; }
+.recharts-wrapper *:focus, .recharts-surface:focus { outline: none; }
+
+.md { font-size: 13.5px; line-height: 1.55; color: #1f1f22; }
+.md p { margin: .4em 0; }
+.md ul, .md ol { margin: .35em 0; padding-left: 1.15em; }
+.md ul { list-style: disc; }
+.md ol { list-style: decimal; }
+.md li { margin: .2em 0; }
+.md li::marker { color: #b9bbc1; }
+.md h1, .md h2, .md h3, .md h4 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 500; color: var(--color-mute); margin: 1.1em 0 .35em; }
+.md strong { font-weight: 600; }
+.md hr { border: 0; border-top: 1px solid var(--color-line); margin: .9em 0; }
+.md table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin: .5em 0; font-variant-numeric: tabular-nums; }
+.md th { text-align: left; font-weight: 400; color: var(--color-mute); border-bottom: 1px solid var(--color-line); padding: 4px 6px; white-space: nowrap; }
+.md td { border-bottom: 1px solid #f1f1f3; padding: 4px 6px; }
+.md code { font-family: var(--font-mono); font-size: 12px; background: #f1f1f3; padding: 1px 4px; border-radius: 4px; }
+
+@keyframes blink { 0%, 80%, 100% { opacity: .25 } 40% { opacity: 1 } }
+.dot-blink { animation: blink 1.2s infinite both; }

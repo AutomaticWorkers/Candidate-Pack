@@ -1,5 +1,9 @@
 pandas>=2.2
 openpyxl>=3.1
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
+anthropic>=0.40
+# optional classic UI (app.py):
 streamlit>=1.40
 plotly>=5.22
-anthropic>=0.40

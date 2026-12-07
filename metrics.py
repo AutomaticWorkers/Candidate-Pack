@@ -234,9 +234,19 @@ class DataStore:
         self.previous: Dataset | None = None
         self.current = load_dataset(folder)
 
+    @classmethod
+    def from_dataset(cls, ds: "Dataset", base, threshold: int = THRESHOLD) -> "DataStore":
+        """A per-session store that starts from an already loaded dataset (no disk read)."""
+        obj = cls.__new__(cls)
+        obj.base, obj.threshold, obj.previous, obj.current = Path(base).resolve(), threshold, None, ds
+        return obj
+
     def _resolve(self, folder):
         p = Path(folder)
-        return p if p.is_absolute() else self.base / p
+        p = (p if p.is_absolute() else self.base / p).resolve()
+        if p != self.base and self.base not in p.parents:
+            raise ValueError("folder must be inside the application folder")
+        return p
 
     def reload(self, folder=None, overrides=None) -> dict:
         new = load_dataset(self._resolve(folder) if folder else self.current.meta["folder"], overrides)

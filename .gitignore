@@ -6,3 +6,4 @@ data_versions/
 # Assessment workbooks are not published: put the three .xlsx files into data/
 data/*.xlsx
 data_replacement_demo/
+web/node_modules/
