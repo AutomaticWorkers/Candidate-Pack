@@ -12,7 +12,7 @@ const AXIS = { fontSize: 11, fill: "#9a9ea6" };
 const KPI = [
   { key: "mailed", ask: "Explain the mailed volume trend by month and what drove the latest change.", label: "Mailed", fmt: (v) => short(v), exact: (v) => num(v), d: (v) => short(Math.abs(v)) },
   { key: "net_pl", ask: "Explain the Net P/L trend by month and which segments and list sources drove the latest change.", label: "Net P/L", fmt: (v) => short(v), exact: (v) => num(v), d: (v) => short(Math.abs(v)) },
-  { key: "pl_per_1k", ask: "Why did Net P/L per 1,000 mailed change in the latest month? Break it down by list source and segment.", label: "P/L per 1k mailed", fmt: (v) => signed(v), exact: (v) => signed(v, 1), d: (v) => num(Math.abs(v)) },
+  { key: "pl_per_1k", ask: "Why did Net P/L per 1,000 mailed change in the latest month? Break it down by list source and segment.", label: "P/L per 1k", fmt: (v) => signed(v), exact: (v) => signed(v, 1), d: (v) => num(Math.abs(v)) },
   { key: "orders_per_1k", ask: "Explain net orders per 1,000 mailed by month and by order channel.", label: "Orders per 1k", fmt: (v) => num(v, 1), exact: (v) => num(v, 2), d: (v) => num(Math.abs(v), 1) },
 ];
 
@@ -116,7 +116,7 @@ export function Carousel({ slides }) {
         </div>
         {s.aside && <div className="ml-auto">{s.aside}</div>}
       </div>
-      <div className="flex-1 min-h-0 px-6 pb-4 pt-2">{s.render()}</div>
+      <div className="flex-1 min-h-0 px-8 pb-4 pt-2">{s.render()}</div>
       <Arrow side="left" onClick={() => go(-1)} />
       <Arrow side="right" onClick={() => go(1)} />
     </div>
@@ -125,7 +125,7 @@ export function Carousel({ slides }) {
 
 const Arrow = ({ side, onClick }) => (
   <button onClick={onClick} aria-label={side === "left" ? "Previous" : "Next"}
-          className={`absolute top-1/2 -translate-y-1/2 ${side === "left" ? "-left-4" : "-right-4"} z-20 w-8 h-8 rounded-full bg-white border border-line
+          className={`absolute top-1/2 -translate-y-1/2 ${side === "left" ? "-left-5" : "-right-5"} z-20 w-8 h-8 rounded-full bg-white border border-line
                       text-ink/60 hover:text-ink hover:border-line2 shadow-[0_2px_8px_rgba(16,16,20,.06)] flex items-center justify-center transition-colors`}>
     <Chevron dir={side} size={15} stroke={1.5} />
   </button>
@@ -291,14 +291,15 @@ export function Ranked({ d, months, setCmp }) {
   const A = c.month_a, B = c.month_b;
   const sel = "h-8 rounded-full border border-line bg-white px-3 text-[13px] outline-none hover:border-line2";
   return (
-    <div className="grid grid-cols-[1fr_1.2fr] gap-8 h-full">
+    <div className="grid grid-cols-[1fr_1.3fr] gap-7 h-full">
       <div className="pane min-h-0 flex flex-col">
         <div className="h-8 flex items-center text-[13px] text-mute">{d.period} · {d.ranked.length} segments with ≥ {d.threshold / 1000}K mailed</div>
         <div className="flex-1 min-h-0">
           <Table rows={d.ranked} cols={[
             { key: "i", label: "#", w: 28, render: (_, __, i) => <span className="text-faint">{i + 1}</span> },
-            { key: "segment", label: "Segment", cls: "max-w-[220px] truncate", render: (v) => <span title={v}>{v}</span> },
-            { key: "zone", label: "Zone", render: (v) => <Zone z={v} /> },
+            { key: "segment", label: "Segment", cls: "max-w-[230px] max-[1400px]:max-w-[160px] truncate", render: (v, r) => (
+                <span title={`${v} · ${r.zone}`} className="inline-flex items-center gap-2 max-w-full">
+                  <span className="w-2 h-2 rounded-full shrink-0" style={{ background: ZONE[r.zone] }} /><span className="truncate">{v}</span></span>) },
             { key: "pl_per_1k", label: "P/L per 1k", align: "right", render: rate },
             { key: "mailed", label: "Mailed", align: "right", render: (v) => short(v) },
           ]} />
@@ -313,15 +314,15 @@ export function Ranked({ d, months, setCmp }) {
           <select className={sel} value={A} onChange={(e) => setCmp((p) => ({ ...p, a: e.target.value }))}>
             {months.map((m) => <option key={m} value={m}>{monY(m)}</option>)}
           </select>
-          <span className="ml-auto text-mute tnum">ranked {c.ranked_counts[A] ?? 0} → {c.ranked_counts[B] ?? 0}</span>
+          <span className="cmp-count ml-auto text-mute tnum whitespace-nowrap">ranked {c.ranked_counts[A] ?? 0} → {c.ranked_counts[B] ?? 0}</span>
         </div>
         <div className="flex-1 min-h-0">
           <Table rows={c.ranking} empty="No segment reaches the threshold in either month" cols={[
-            { key: "segment", label: "Segment", cls: "max-w-[180px] truncate", render: (v) => <span title={v}>{v}</span> },
-            { key: "rank_b", label: `# ${mon(B)}`, align: "right", render: (v) => (v == null ? <span className="text-faint">–</span> : v) },
-            { key: "pl_per_1k_b", label: `/1k ${mon(B)}`, align: "right", render: (v, r) => (v == null ? <span className="text-faint">–</span> : <span title={`${num(r.mailed_b)} mailed`}>{rate(v)}</span>) },
-            { key: "rank_a", label: `# ${mon(A)}`, align: "right", render: (v) => (v == null ? <span className="text-faint">–</span> : v) },
-            { key: "pl_per_1k_a", label: `/1k ${mon(A)}`, align: "right", render: (v) => (v == null ? <span className="text-faint">–</span> : rate(v)) },
+            { key: "segment", label: "Segment", cls: "max-w-[150px] max-[1400px]:max-w-[120px] truncate", render: (v) => <span title={v}>{v}</span> },
+            { key: "pl_per_1k_b", label: monY(B), align: "right", render: (v, r) => (v == null ? <span className="text-faint">–</span>
+                : <span className="whitespace-nowrap" title={`${num(r.mailed_b)} mailed`}><span className="text-faint">#{r.rank_b}</span> {rate(v)}</span>) },
+            { key: "pl_per_1k_a", label: monY(A), align: "right", render: (v, r) => (v == null ? <span className="text-faint">–</span>
+                : <span className="whitespace-nowrap" title={`${num(r.mailed_a)} mailed`}><span className="text-faint">#{r.rank_a}</span> {rate(v)}</span>) },
             { key: "rate_change", label: "Δ /1k", align: "right", render: (v) => (v == null ? <span className="text-faint">–</span> : rate(v)) },
           ]} />
         </div>

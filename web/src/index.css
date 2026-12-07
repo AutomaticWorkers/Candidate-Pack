@@ -62,3 +62,11 @@ button:disabled { cursor: not-allowed; }
 
 @keyframes blink { 0%, 80%, 100% { opacity: .25 } 40% { opacity: 1 } }
 .dot-blink { animation: blink 1.2s infinite both; }
+
+/* small laptops (13" MacBook at default scaling): tighter filter bar and tables */
+@media (max-width: 1400px) {
+  header .card { gap: 8px; }
+  header .card button { padding-left: 10px; padding-right: 10px; font-size: 12px; }
+  .cmp-count { display: none; }
+  .pane table { font-size: 12px; }
+}
